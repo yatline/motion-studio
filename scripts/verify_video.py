@@ -35,6 +35,36 @@ def run(cmd: list[str], timeout: int = 300) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
 
 
+def frame_gray_stats(ffmpeg: str, png: str, width: int = 160) -> tuple[float, float]:
+    """把 PNG 缩成小灰度图经管道读回，返回 (mean, pstdev)。纯标准库，无 PIL 依赖。"""
+    import statistics
+
+    proc = subprocess.run(
+        [ffmpeg, "-v", "error", "-i", png, "-vf", f"scale={width}:-2,format=gray", "-f", "rawvideo", "-"],
+        capture_output=True, timeout=60,
+    )
+    data = proc.stdout
+    if proc.returncode != 0 or not data:
+        return (-1.0, -1.0)
+    mean = sum(data) / len(data)
+    var = statistics.pvariance(data)
+    return (mean, var ** 0.5)
+
+
+def mean_abs_diff(a: bytes, b: bytes) -> float:
+    if not a or len(a) != len(b):
+        return 0.0
+    return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+
+
+def frame_gray_bytes(ffmpeg: str, png: str, width: int = 160) -> bytes:
+    proc = subprocess.run(
+        [ffmpeg, "-v", "error", "-i", png, "-vf", f"scale={width}:-2,format=gray", "-f", "rawvideo", "-"],
+        capture_output=True, timeout=60,
+    )
+    return proc.stdout or b""
+
+
 def parse_fraction(value: str | None) -> float | None:
     if not value:
         return None
@@ -62,6 +92,12 @@ def main() -> int:
     ap.add_argument("--no-audio", action="store_true", help="要求必须无音轨")
     ap.add_argument("--evidence-dir", default=None, help="关键帧与报告输出目录")
     ap.add_argument("--frames", type=int, default=4)
+    ap.add_argument("--allow-static", action="store_true",
+                    help="豁免 frames_have_motion 硬检查(静态画面合法时显式使用)")
+    ap.add_argument("--blank-stddev-threshold", type=float, default=3.0,
+                    help="关键帧灰度标准差下限(低于此值判全黑/纯色崩帧),默认 3.0")
+    ap.add_argument("--motion-threshold", type=float, default=1.0,
+                    help="相邻关键帧平均绝对像素差下限(灰度级),默认 1.0")
     args = ap.parse_args()
 
     video = Path(args.video).expanduser().resolve()
@@ -141,6 +177,31 @@ def main() -> int:
                 frames.append(str(out))
         check("frames_extracted", len(frames) == args.frames, f"{len(frames)}/{args.frames}")
 
+    # 5) 黑屏/纯色崩帧与静止死帧检测(WP1 加固,整段默认硬检查)
+    frame_stats: list[dict] = []
+    max_pair_diff = None
+    if frames:
+        gray_frames: list[bytes] = []
+        for fr_path in frames:
+            mean, std = frame_gray_stats(ffmpeg, fr_path)
+            frame_stats.append({"frame": fr_path, "mean": round(mean, 2), "stddev": round(std, 2)})
+            gray_frames.append(frame_gray_bytes(ffmpeg, fr_path))
+        min_std = min(s["stddev"] for s in frame_stats) if frame_stats else -1.0
+        check("frames_not_blank", min_std > args.blank_stddev_threshold,
+              f"min_stddev={min_std:.2f} threshold={args.blank_stddev_threshold} (全黑/纯色帧 stddev≈0)")
+        if len(gray_frames) >= 2:
+            diffs = [mean_abs_diff(gray_frames[i], gray_frames[i + 1]) for i in range(len(gray_frames) - 1)]
+            max_pair_diff = round(max(diffs) if diffs else 0.0, 3)
+            if args.allow_static:
+                check("frames_have_motion", True, f"allow-static 豁免; max_pair_diff={max_pair_diff} diffs={[round(d,2) for d in diffs]}")
+            else:
+                check("frames_have_motion", max_pair_diff > args.motion_threshold,
+                      f"max_adjacent_diff={max_pair_diff} threshold={args.motion_threshold} diffs={[round(d,2) for d in diffs]}")
+        elif args.allow_static:
+            check("frames_have_motion", True, "allow-static 豁免(仅1帧)")
+        else:
+            check("frames_have_motion", False, "可用关键帧少于2张,无法判定运动")
+
     report = {
         "video": str(video),
         "ffmpeg": ffmpeg,
@@ -154,6 +215,9 @@ def main() -> int:
         "size_bytes": video.stat().st_size,
         "loudness": loudness,
         "frames": frames,
+        "frame_stats": frame_stats,
+        "max_adjacent_frame_diff": max_pair_diff,
+        "allow_static": bool(args.allow_static),
         "decode_stderr_tail": dec.stderr.strip()[-500:],
         "checks": checks,
         "ok": all(c["pass"] for c in checks),

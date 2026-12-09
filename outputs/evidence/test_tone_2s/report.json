@@ -26,6 +26,30 @@
     "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/test_tone_2s/frame_03_t1.25s.png",
     "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/test_tone_2s/frame_04_t1.75s.png"
   ],
+  "frame_stats": [
+    {
+      "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/test_tone_2s/frame_01_t0.25s.png",
+      "mean": 126.57,
+      "stddev": 64.43
+    },
+    {
+      "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/test_tone_2s/frame_02_t0.75s.png",
+      "mean": 126.64,
+      "stddev": 64.47
+    },
+    {
+      "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/test_tone_2s/frame_03_t1.25s.png",
+      "mean": 126.53,
+      "stddev": 64.46
+    },
+    {
+      "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/test_tone_2s/frame_04_t1.75s.png",
+      "mean": 126.54,
+      "stddev": 64.5
+    }
+  ],
+  "max_adjacent_frame_diff": 5.617,
+  "allow_static": false,
   "decode_stderr_tail": "",
   "checks": [
     {
@@ -77,6 +101,16 @@
       "name": "frames_extracted",
       "pass": true,
       "detail": "4/4"
+    },
+    {
+      "name": "frames_not_blank",
+      "pass": true,
+      "detail": "min_stddev=64.43 threshold=3.0 (全黑/纯色帧 stddev≈0)"
+    },
+    {
+      "name": "frames_have_motion",
+      "pass": true,
+      "detail": "max_adjacent_diff=5.617 threshold=1.0 diffs=[5.62, 5.26, 4.85]"
     }
   ],
   "ok": true

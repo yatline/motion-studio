@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "注意力预算 · T1 动力字样片",
+    "aspect": "16:9",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "theme": {
+      "bg": "#0D1017",
+      "fg": "#F2F4F8",
+      "muted": "#9AA3B2",
+      "accent": "#5B8CFF",
+      "accent2": "#F0B24A"
+    },
+    "motionPreset": "premium"
+  },
+  "audio": {
+    "source": { "kind": "synth", "synthPattern": "drums-chords" },
+    "bpm": 112,
+    "beat_times": [0.27, 0.8, 1.34, 1.88, 2.41, 2.95, 3.48, 4.02, 4.55, 5.09, 5.63],
+    "subtitles": [],
+    "target_lufs": -14,
+    "fade_in_s": 0.15,
+    "fade_out_s": 0.3
+  },
+  "scenes": [
+    {
+      "id": "s1-title",
+      "engine": "remotion-t1",
+      "duration_s": 2.6,
+      "transition": { "type": "cut" },
+      "camera": { "type": "static" },
+      "params": { "variant": "title" },
+      "content": {
+        "kicker": "ATTENTION BUDGET",
+        "title": "注意力\n预算",
+        "subtitle": "先把重要的事，做完。"
+      }
+    },
+    {
+      "id": "s2-cards",
+      "engine": "remotion-t1",
+      "duration_s": 2.2,
+      "transition": { "type": "fade", "duration_s": 0.4 },
+      "camera": { "type": "static" },
+      "params": {
+        "variant": "cards",
+        "heading": "今日概览",
+        "cards": [
+          { "label": "今日完成", "value": 12, "suffix": " 项", "note": "超过昨日四成" },
+          { "label": "深度专注", "value": 94, "suffix": "%", "note": "无干扰时段占比" },
+          { "label": "待处理", "value": 3, "suffix": " 项", "note": "只留三件就够" }
+        ]
+      },
+      "content": {}
+    },
+    {
+      "id": "s3-slogan",
+      "engine": "remotion-t1",
+      "duration_s": 1.6,
+      "transition": { "type": "cut" },
+      "camera": { "type": "static" },
+      "params": { "variant": "slogan" },
+      "content": {
+        "slogan": "少而重要",
+        "subline": "把注意力，花在值得的地方",
+        "footer": "MOTION STUDIO · T1 KINETIC TYPE"
+      }
+    }
+  ]
+}

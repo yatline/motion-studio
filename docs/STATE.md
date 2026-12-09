@@ -71,3 +71,36 @@
 ## WP0 未做/顺延（不冒充完成）
 
 - Remotion 真渲染成片（WP1）；Three/Rapier/Postprocessing/quarks/Motion/Tweakpane/Lottie 的浏览器帧级渲染（WP3/WP6）；WhisperX 强制对齐（WP2）；Blender 下载解压与无头渲染（WP5 门控）；ImageMagick 缺失对 anatomy-reveal 编码步的影响（WP3 定替代）；Manim Tex 场景（缺 LaTeX，WP4 前定方案）。
+
+---
+
+## WP1：验收器加固 + manifest 三件套 + Remotion T1 真出片（2026-12-10 完成）
+
+### 整改 1：verify_video.py 黑屏/静止盲区已堵（监工派单）
+- 新增默认硬检查：`frames_not_blank`（关键帧缩为 160px 灰度后像素标准差须 > 3.0，纯黑/纯色帧 stddev≈0 即判 fail）；`frames_have_motion`（相邻关键帧平均绝对像素差的最大值须 > 1.0 灰度级，全死帧即 fail）。支持 `--allow-static` 显式豁免 motion 检查、`--blank-stddev-threshold`/`--motion-threshold` 调阈值。实现用 FFmpeg 管道输出 rawvideo 灰度 + 标准库统计，无 PIL 依赖（系统 python3 可直跑）。
+- 反例实测（临时目录生成，不入仓）：全黑片 → blank+motion 双 fail 退出码 1；纯色片 → 双 fail 退出码 1；静态图案片 → 仅 motion fail 退出码 1，加 `--allow-static` 后退出码 0；原 test_tone 正例仍全 pass。
+
+### 整改 2：Git 净空完成
+- 已删除 `outputs/evidence/test_tone_neg/`、`outputs/probes/click_120bpm_4s.wav` 残留并还原监工复跑改动的 `node-probe.json`；`.gitignore` 补 `outputs/evidence/test_tone_neg/`、`outputs/probes/click_120bpm_4s.wav`、`outputs/gallery/*.mp4`、`outputs/work/`。交工时 `git status` 干净（outputs/gallery 的 MP4 保留磁盘供审片、不入仓防膨胀）。
+
+### 架构入口与命令
+```
+node src/cli.mjs render <manifest.json> --out <output.mp4>
+```
+- `src/schema/manifest.schema.json`（唯一契约，覆盖 meta/audio/scenes，引擎扩展走 params/content/camera 自由字段）+ `src/schema/validate.mjs`（AJV2020 校验 + 宽高比后置校验 + scene id 唯一 + 首场景 cut 规则；正反例已测）。
+- `src/presets/motion.mjs`：把 motion-design-skill 纪律编码为代码——签名缓动（decelerate/accelerate）、弹簧预设（premium/gentle/snappy/playful）、人格预设（premium 等）、时长调色板、距离-时长缩放、1/3 规则与 stagger 计划函数。
+- `src/engines/remotion-t1.mjs`：bundle 一次（`@remotion/bundler`），逐场景 `renderMedia`；优先系统 Chrome `/usr/bin/google-chrome`（`browserExecutable`，`selectComposition` 与 `renderMedia` 两处都传——第一轮漏传一处曾多下 102MB headless shell，已修）；并发固定 4；失败自动以 `--no-sandbox` 重试一次且不吞错。
+- `src/audio/synth.mjs`：纯 JS 合成四拍 kick+反拍 hat+两拍一和弦 stab 的 WAV（确定性伪随机，可复现）。
+- CLI 终合成：分镜串行渲染 → FFmpeg（本仓 `./bin/ffmpeg`）：fade 走 xfade 链、cut 走 concat、全段全范围→limited 的 yuv420p 转换、`loudnorm` 到 manifest `target_lufs`、淡入淡出、可选 SRT 烧录、输出 h264+yuv420p+aac+faststart。FFmpeg 9 已移除 `-filter_complex_script`，改参数直传（已实测）。
+- **关键坑（已修，有 still 对照实验）**：Remotion 4.0.549 手工传入 composition 对象时渲染器以 `composition.props` 为准，单独传 `inputProps` 不覆盖 defaultProps（初版三场景全渲染成标题画面，靠抽帧目检发现并修复；修复法：`props: {...base.props, ...sceneProps}` 合并进 composition.props）。
+- **Motion 的用法说明**：Motion 库为帧驱动渲染只用了其纯函数 `cubicBezier`（并以 Remotion `Easing.bezier` 同参复现）；其 rAF 型 `animate`/组件动画在逐帧渲染下不确定，不进帧路径。弹簧用 Remotion `spring()` + 预设模块的 stiffness/damping。
+- **字体防坑**：`fc-list :lang=zh` 确认 Noto Sans CJK SC（Regular/Bold）在位；组件字体栈以其领衔，实渲中文无豆腐块（4 张证据帧目检确认）。
+
+### T1 样片验收（2026-12-10）
+- 命令：`node src/cli.mjs render samples/manifests/t1_demo.json --out outputs/gallery/T1_kinetic_typo.mp4`
+- 规格：1280x720@30、总 180 帧/6.000s（场景 2.6s 标题弹簧破屏 + 0.4s fade + 2.2s 三卡片错峰数字累加 + cut + 1.6s slogan 定格；场景时长和 6.4s 减 fade 重叠 0.4 恰 6.0s）、pix_fmt=yuv420p、aac 44.1kHz 双声道、音量 mean -16.5dB/max -1.3dB、BPM 112 合成鼓点+和弦。
+- 耗时：冷启动首渲含 bundle+浏览器下载约 43s（首轮），热跑全程约 25s（分镜 11.7s+7.2s+5.4s，终合成 1.2s）。审美自查后修过三轮画面（结尾字幕时序来不及、标题第二行粘连、卡片区垂直位置），终版目检：标题/卡片/结尾字三场景齐全、无豆腐块、无廉价撞色。
+- 验收：升级后 `verify_video.py` 12 项全 pass（含 frames_not_blank 最小 stddev 32.65、frames_have_motion 最大相邻差 3.981），退出码 0；证据 `outputs/evidence/T1_kinetic_typo/`（4 帧 + report.json）。成片 `outputs/gallery/T1_kinetic_typo.mp4`（约 486KB）留磁盘不入仓。
+
+### WP1 未做/顺延
+- 多引擎调度（three/manim/lottie/blender/genvideo 适配器）WP3+；字幕烧录路径已写但 T1 样片无字幕未实测（WP2）；`camera` 字段已入 schema，T1 尚为 static（推拉镜头 WP3）；audio.file 路径已通但无样例实测（WP2）。

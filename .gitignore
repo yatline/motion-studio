@@ -9,3 +9,7 @@ outputs/tmp/
 probes/refs/
 outputs/probes/manim_media/
 outputs/probes/jfk.flac
+outputs/evidence/test_tone_neg/
+outputs/probes/click_120bpm_4s.wav
+outputs/gallery/*.mp4
+outputs/work/
