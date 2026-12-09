@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "就职演讲节选 · T6 竖屏卡点字幕",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "theme": {
+      "bg": "#0B0E14",
+      "fg": "#F2F4F8",
+      "muted": "#9AA3B2",
+      "accent": "#5B8CFF",
+      "accent2": "#F0B24A"
+    },
+    "motionPreset": "premium"
+  },
+  "audio": {
+    "source": {
+      "kind": "openverse",
+      "query": "calm ambient piano",
+      "synthPattern": "drums-chords",
+      "start_offset_s": 7.966
+    },
+    "voice": {
+      "kind": "file",
+      "path": "../audio/jfk_8s.wav"
+    },
+    "bpm": 92.29,
+    "beat_times": [
+      0.3,
+      0.927,
+      1.554,
+      2.181,
+      2.808,
+      3.435,
+      4.062,
+      4.689,
+      5.293,
+      6.012,
+      6.709,
+      7.406
+    ],
+    "subtitles": [
+      {
+        "start_s": 0.421,
+        "end_s": 7.341,
+        "text": "and so my fellow Americans ask not what your country can do for you.",
+        "words": [
+          {
+            "word": "and",
+            "start_s": 0.421,
+            "end_s": 0.542,
+            "score": 0.639
+          },
+          {
+            "word": "so",
+            "start_s": 0.642,
+            "end_s": 0.943,
+            "score": 0.938
+          },
+          {
+            "word": "my",
+            "start_s": 1.023,
+            "end_s": 1.244,
+            "score": 0.998
+          },
+          {
+            "word": "fellow",
+            "start_s": 1.324,
+            "end_s": 1.645,
+            "score": 0.955
+          },
+          {
+            "word": "Americans",
+            "start_s": 1.705,
+            "end_s": 2.227,
+            "score": 0.877
+          },
+          {
+            "word": "ask",
+            "start_s": 3.55,
+            "end_s": 3.771,
+            "score": 0.878
+          },
+          {
+            "word": "not",
+            "start_s": 4.032,
+            "end_s": 4.353,
+            "score": 0.947
+          },
+          {
+            "word": "what",
+            "start_s": 5.416,
+            "end_s": 5.616,
+            "score": 0.812
+          },
+          {
+            "word": "your",
+            "start_s": 5.656,
+            "end_s": 5.877,
+            "score": 0.764
+          },
+          {
+            "word": "country",
+            "start_s": 5.957,
+            "end_s": 6.418,
+            "score": 0.921
+          },
+          {
+            "word": "can",
+            "start_s": 6.499,
+            "end_s": 6.679,
+            "score": 0.933
+          },
+          {
+            "word": "do",
+            "start_s": 6.719,
+            "end_s": 6.9,
+            "score": 0.9
+          },
+          {
+            "word": "for",
+            "start_s": 6.98,
+            "end_s": 7.121,
+            "score": 0.876
+          },
+          {
+            "word": "you.",
+            "start_s": 7.161,
+            "end_s": 7.341,
+            "score": 0.963
+          }
+        ]
+      }
+    ],
+    "burn_in": false,
+    "target_lufs": -14,
+    "fade_in_s": 0.2,
+    "fade_out_s": 0.4
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "engine": "remotion-t6",
+      "duration_s": 8,
+      "transition": {
+        "type": "cut"
+      },
+      "camera": {
+        "type": "static"
+      },
+      "params": {
+        "variant": "captions"
+      },
+      "content": {
+        "topicKicker": "JFK · INAUGURAL ADDRESS",
+        "topicTitle": "Ask not what your\ncountry can do for you.",
+        "topicSub": "就职演讲 · 节选",
+        "words": [
+          {
+            "word": "and",
+            "start_s": 0.421,
+            "end_s": 0.542,
+            "score": 0.639
+          },
+          {
+            "word": "so",
+            "start_s": 0.642,
+            "end_s": 0.943,
+            "score": 0.938
+          },
+          {
+            "word": "my",
+            "start_s": 1.023,
+            "end_s": 1.244,
+            "score": 0.998
+          },
+          {
+            "word": "fellow",
+            "start_s": 1.324,
+            "end_s": 1.645,
+            "score": 0.955
+          },
+          {
+            "word": "Americans",
+            "start_s": 1.705,
+            "end_s": 2.227,
+            "score": 0.877
+          },
+          {
+            "word": "ask",
+            "start_s": 3.55,
+            "end_s": 3.771,
+            "score": 0.878
+          },
+          {
+            "word": "not",
+            "start_s": 4.032,
+            "end_s": 4.353,
+            "score": 0.947
+          },
+          {
+            "word": "what",
+            "start_s": 5.416,
+            "end_s": 5.616,
+            "score": 0.812
+          },
+          {
+            "word": "your",
+            "start_s": 5.656,
+            "end_s": 5.877,
+            "score": 0.764
+          },
+          {
+            "word": "country",
+            "start_s": 5.957,
+            "end_s": 6.418,
+            "score": 0.921
+          },
+          {
+            "word": "can",
+            "start_s": 6.499,
+            "end_s": 6.679,
+            "score": 0.933
+          },
+          {
+            "word": "do",
+            "start_s": 6.719,
+            "end_s": 6.9,
+            "score": 0.9
+          },
+          {
+            "word": "for",
+            "start_s": 6.98,
+            "end_s": 7.121,
+            "score": 0.876
+          },
+          {
+            "word": "you.",
+            "start_s": 7.161,
+            "end_s": 7.341,
+            "score": 0.963
+          }
+        ],
+        "segments": [
+          {
+            "start_s": 0.421,
+            "end_s": 7.341,
+            "text": "and so my fellow Americans ask not what your country can do for you.",
+            "words": [
+              {
+                "word": "and",
+                "start_s": 0.421,
+                "end_s": 0.542,
+                "score": 0.639
+              },
+              {
+                "word": "so",
+                "start_s": 0.642,
+                "end_s": 0.943,
+                "score": 0.938
+              },
+              {
+                "word": "my",
+                "start_s": 1.023,
+                "end_s": 1.244,
+                "score": 0.998
+              },
+              {
+                "word": "fellow",
+                "start_s": 1.324,
+                "end_s": 1.645,
+                "score": 0.955
+              },
+              {
+                "word": "Americans",
+                "start_s": 1.705,
+                "end_s": 2.227,
+                "score": 0.877
+              },
+              {
+                "word": "ask",
+                "start_s": 3.55,
+                "end_s": 3.771,
+                "score": 0.878
+              },
+              {
+                "word": "not",
+                "start_s": 4.032,
+                "end_s": 4.353,
+                "score": 0.947
+              },
+              {
+                "word": "what",
+                "start_s": 5.416,
+                "end_s": 5.616,
+                "score": 0.812
+              },
+              {
+                "word": "your",
+                "start_s": 5.656,
+                "end_s": 5.877,
+                "score": 0.764
+              },
+              {
+                "word": "country",
+                "start_s": 5.957,
+                "end_s": 6.418,
+                "score": 0.921
+              },
+              {
+                "word": "can",
+                "start_s": 6.499,
+                "end_s": 6.679,
+                "score": 0.933
+              },
+              {
+                "word": "do",
+                "start_s": 6.719,
+                "end_s": 6.9,
+                "score": 0.9
+              },
+              {
+                "word": "for",
+                "start_s": 6.98,
+                "end_s": 7.121,
+                "score": 0.876
+              },
+              {
+                "word": "you.",
+                "start_s": 7.161,
+                "end_s": 7.341,
+                "score": 0.963
+              }
+            ]
+          }
+        ],
+        "beat_times": [
+          0.3,
+          0.927,
+          1.554,
+          2.181,
+          2.808,
+          3.435,
+          4.062,
+          4.689,
+          5.293,
+          6.012,
+          6.709,
+          7.406
+        ],
+        "accent_times": [
+          0.045,
+          0.277,
+          1.531,
+          1.926,
+          5.269,
+          7.034,
+          7.382,
+          7.94
+        ],
+        "creditText": "BGM · Soundscape - Last 31 - Cinematic Piano — Tri-Tachyon · CC BY",
+        "captionsFallback": "And so my fellow Americans…"
+      }
+    }
+  ]
+}

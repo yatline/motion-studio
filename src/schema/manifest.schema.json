@@ -4,32 +4,83 @@
   "title": "Motion Studio Manifest",
   "description": "工作台唯一契约：任意输入经路由后写成 manifest，引擎只认本 schema。WP1-WP7 扩展字段走 params/content/camera 的 additionalProperties。",
   "type": "object",
-  "required": ["meta", "scenes"],
+  "required": [
+    "meta",
+    "scenes"
+  ],
   "properties": {
-    "schemaVersion": { "const": 1, "default": 1 },
+    "schemaVersion": {
+      "const": 1,
+      "default": 1
+    },
     "meta": {
       "type": "object",
-      "required": ["title", "aspect"],
+      "required": [
+        "title",
+        "aspect"
+      ],
       "additionalProperties": true,
       "properties": {
-        "title": { "type": "string", "minLength": 1 },
-        "aspect": { "enum": ["16:9", "9:16", "4:5", "1:1"] },
-        "width": { "type": "integer", "minimum": 16 },
-        "height": { "type": "integer", "minimum": 16 },
-        "fps": { "enum": [24, 25, 30, 50, 60], "default": 30 },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aspect": {
+          "enum": [
+            "16:9",
+            "9:16",
+            "4:5",
+            "1:1"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "fps": {
+          "enum": [
+            24,
+            25,
+            30,
+            50,
+            60
+          ],
+          "default": 30
+        },
         "theme": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "bg": { "$ref": "#/$defs/hexColor" },
-            "fg": { "$ref": "#/$defs/hexColor" },
-            "muted": { "$ref": "#/$defs/hexColor" },
-            "accent": { "$ref": "#/$defs/hexColor" },
-            "accent2": { "$ref": "#/$defs/hexColor" }
+            "bg": {
+              "$ref": "#/$defs/hexColor"
+            },
+            "fg": {
+              "$ref": "#/$defs/hexColor"
+            },
+            "muted": {
+              "$ref": "#/$defs/hexColor"
+            },
+            "accent": {
+              "$ref": "#/$defs/hexColor"
+            },
+            "accent2": {
+              "$ref": "#/$defs/hexColor"
+            }
           }
         },
-        "motionPreset": { "type": "string", "default": "premium", "description": "运动人格预设名，见 src/presets/motion.mjs PERSONALITY_PRESETS" },
-        "easing": { "type": "string", "description": "签名缓动名，见 EASING_PRESETS；缺省由人格预设决定" }
+        "motionPreset": {
+          "type": "string",
+          "default": "premium",
+          "description": "运动人格预设名，见 src/presets/motion.mjs PERSONALITY_PRESETS"
+        },
+        "easing": {
+          "type": "string",
+          "description": "签名缓动名，见 EASING_PRESETS；缺省由人格预设决定"
+        }
       }
     },
     "audio": {
@@ -38,36 +89,135 @@
       "properties": {
         "source": {
           "type": "object",
-          "required": ["kind"],
+          "required": [
+            "kind"
+          ],
           "additionalProperties": true,
           "properties": {
-            "kind": { "enum": ["file", "synth", "none"] },
-            "path": { "type": "string", "description": "kind=file 时的音频路径（相对 manifest 所在目录）" },
-            "synthPattern": { "enum": ["drums", "drums-chords", "chords", "click"], "default": "drums-chords" }
+            "kind": {
+              "enum": [
+                "file",
+                "synth",
+                "none",
+                "openverse"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "description": "kind=file 时的音频路径（相对 manifest 所在目录）"
+            },
+            "synthPattern": {
+              "enum": [
+                "drums",
+                "drums-chords",
+                "chords",
+                "click"
+              ],
+              "default": "drums-chords"
+            },
+            "query": {
+              "type": "string",
+              "description": "kind=openverse 时的检索词"
+            }
           }
         },
-        "bpm": { "type": "number", "exclusiveMinimum": 0 },
+        "bpm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "beat_times": {
           "type": "array",
-          "items": { "type": "number", "minimum": 0 },
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
           "description": "秒为单位的节拍点；缺省由 bpm 与总时长推导"
         },
         "subtitles": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["start_s", "end_s", "text"],
+            "required": [
+              "start_s",
+              "end_s",
+              "text"
+            ],
             "additionalProperties": true,
             "properties": {
-              "start_s": { "type": "number", "minimum": 0 },
-              "end_s": { "type": "number", "exclusiveMinimum": 0 },
-              "text": { "type": "string" }
+              "start_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "end_s": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "text": {
+                "type": "string"
+              },
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "word",
+                    "start_s",
+                    "end_s"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "word": {
+                      "type": "string"
+                    },
+                    "start_s": {
+                      "type": "number"
+                    },
+                    "end_s": {
+                      "type": "number"
+                    },
+                    "score": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
             }
           }
         },
-        "target_lufs": { "type": "number", "default": -14 },
-        "fade_in_s": { "type": "number", "minimum": 0, "default": 0.15 },
-        "fade_out_s": { "type": "number", "minimum": 0, "default": 0.3 }
+        "target_lufs": {
+          "type": "number",
+          "default": -14
+        },
+        "fade_in_s": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.15
+        },
+        "fade_out_s": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.3
+        },
+        "voice": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "kind": {
+              "enum": [
+                "file"
+              ]
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "description": "人声轨（存在时与 BGM 双轨混音、sidechain 压低 BGM）"
+        },
+        "burn_in": {
+          "type": "boolean",
+          "default": false,
+          "description": "true 时把 audio.subtitles 烧录进画面；Remotion 字幕类引擎应传 false 避免双字幕"
+        }
       }
     },
     "scenes": {
@@ -75,19 +225,47 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "engine", "duration_s"],
+        "required": [
+          "id",
+          "engine",
+          "duration_s"
+        ],
         "additionalProperties": true,
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "engine": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "如 remotion-t1 / three / manim / ffmpeg；WP3+ 扩展不改 schema" },
-          "duration_s": { "type": "number", "exclusiveMinimum": 0 },
-          "start_beat": { "type": "number", "minimum": 0, "description": "可选：本场景应落在第几拍（卡点对齐提示）" },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "engine": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "如 remotion-t1 / three / manim / ffmpeg；WP3+ 扩展不改 schema"
+          },
+          "duration_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "start_beat": {
+            "type": "number",
+            "minimum": 0,
+            "description": "可选：本场景应落在第几拍（卡点对齐提示）"
+          },
           "transition": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "type": { "enum": ["cut", "fade"], "default": "cut" },
-              "duration_s": { "type": "number", "exclusiveMinimum": 0, "default": 0.4 }
+              "type": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ],
+                "default": "cut"
+              },
+              "duration_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 0.4
+              }
             },
             "description": "本场景与上一场景的转场方式；第一场景固定 cut"
           },
@@ -95,16 +273,35 @@
             "type": "object",
             "additionalProperties": true,
             "properties": {
-              "type": { "enum": ["static", "push-in", "pull-out", "pan-left", "pan-right", "custom"], "default": "static" }
+              "type": {
+                "enum": [
+                  "static",
+                  "push-in",
+                  "pull-out",
+                  "pan-left",
+                  "pan-right",
+                  "custom"
+                ],
+                "default": "static"
+              }
             }
           },
-          "params": { "type": "object", "description": "引擎专属参数（自由扩展）" },
-          "content": { "type": "object", "description": "文本/素材内容（自由扩展）" }
+          "params": {
+            "type": "object",
+            "description": "引擎专属参数（自由扩展）"
+          },
+          "content": {
+            "type": "object",
+            "description": "文本/素材内容（自由扩展）"
+          }
         }
       }
     }
   },
   "$defs": {
-    "hexColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    }
   }
 }

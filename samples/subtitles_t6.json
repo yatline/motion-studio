@@ -1,0 +1,194 @@
+{
+  "input": "/home/ytl/Projects/_worktrees/motion-studio-dev/samples/audio/jfk_8s.wav",
+  "model": "tiny",
+  "method": "whisperx-align",
+  "language": "en",
+  "segments": [
+    {
+      "start_s": 0.421,
+      "end_s": 7.341,
+      "text": "and so my fellow Americans ask not what your country can do for you.",
+      "words": [
+        {
+          "word": "and",
+          "start_s": 0.421,
+          "end_s": 0.542,
+          "score": 0.639
+        },
+        {
+          "word": "so",
+          "start_s": 0.642,
+          "end_s": 0.943,
+          "score": 0.938
+        },
+        {
+          "word": "my",
+          "start_s": 1.023,
+          "end_s": 1.244,
+          "score": 0.998
+        },
+        {
+          "word": "fellow",
+          "start_s": 1.324,
+          "end_s": 1.645,
+          "score": 0.955
+        },
+        {
+          "word": "Americans",
+          "start_s": 1.705,
+          "end_s": 2.227,
+          "score": 0.877
+        },
+        {
+          "word": "ask",
+          "start_s": 3.55,
+          "end_s": 3.771,
+          "score": 0.878
+        },
+        {
+          "word": "not",
+          "start_s": 4.032,
+          "end_s": 4.353,
+          "score": 0.947
+        },
+        {
+          "word": "what",
+          "start_s": 5.416,
+          "end_s": 5.616,
+          "score": 0.812
+        },
+        {
+          "word": "your",
+          "start_s": 5.656,
+          "end_s": 5.877,
+          "score": 0.764
+        },
+        {
+          "word": "country",
+          "start_s": 5.957,
+          "end_s": 6.418,
+          "score": 0.921
+        },
+        {
+          "word": "can",
+          "start_s": 6.499,
+          "end_s": 6.679,
+          "score": 0.933
+        },
+        {
+          "word": "do",
+          "start_s": 6.719,
+          "end_s": 6.9,
+          "score": 0.9
+        },
+        {
+          "word": "for",
+          "start_s": 6.98,
+          "end_s": 7.121,
+          "score": 0.876
+        },
+        {
+          "word": "you.",
+          "start_s": 7.161,
+          "end_s": 7.341,
+          "score": 0.963
+        }
+      ]
+    }
+  ],
+  "subtitles": [
+    {
+      "start_s": 0.421,
+      "end_s": 7.341,
+      "text": "and so my fellow Americans ask not what your country can do for you.",
+      "words": [
+        {
+          "word": "and",
+          "start_s": 0.421,
+          "end_s": 0.542,
+          "score": 0.639
+        },
+        {
+          "word": "so",
+          "start_s": 0.642,
+          "end_s": 0.943,
+          "score": 0.938
+        },
+        {
+          "word": "my",
+          "start_s": 1.023,
+          "end_s": 1.244,
+          "score": 0.998
+        },
+        {
+          "word": "fellow",
+          "start_s": 1.324,
+          "end_s": 1.645,
+          "score": 0.955
+        },
+        {
+          "word": "Americans",
+          "start_s": 1.705,
+          "end_s": 2.227,
+          "score": 0.877
+        },
+        {
+          "word": "ask",
+          "start_s": 3.55,
+          "end_s": 3.771,
+          "score": 0.878
+        },
+        {
+          "word": "not",
+          "start_s": 4.032,
+          "end_s": 4.353,
+          "score": 0.947
+        },
+        {
+          "word": "what",
+          "start_s": 5.416,
+          "end_s": 5.616,
+          "score": 0.812
+        },
+        {
+          "word": "your",
+          "start_s": 5.656,
+          "end_s": 5.877,
+          "score": 0.764
+        },
+        {
+          "word": "country",
+          "start_s": 5.957,
+          "end_s": 6.418,
+          "score": 0.921
+        },
+        {
+          "word": "can",
+          "start_s": 6.499,
+          "end_s": 6.679,
+          "score": 0.933
+        },
+        {
+          "word": "do",
+          "start_s": 6.719,
+          "end_s": 6.9,
+          "score": 0.9
+        },
+        {
+          "word": "for",
+          "start_s": 6.98,
+          "end_s": 7.121,
+          "score": 0.876
+        },
+        {
+          "word": "you.",
+          "start_s": 7.161,
+          "end_s": 7.341,
+          "score": 0.963
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "elapsed_s": 6.11
+}

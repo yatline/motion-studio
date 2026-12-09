@@ -20,13 +20,42 @@ export function resolveSize(meta) {
   return { width: meta.width ?? fallback.width, height: meta.height ?? fallback.height };
 }
 
-export function totalDuration_s(manifest) {
+// 帧精确时间轴（WP2 整改3）：xfade 每次重叠 d 秒，后续场景绝对起始时刻前移 d 秒。
+// 所有以绝对秒计的量（scene 起始、beat_times 对齐、字幕戳）必须经本函数核算，禁止按场景时长裸累加。
+export function buildTimeline(manifest, fps = manifest.meta?.fps ?? 30) {
   const scenes = manifest.scenes ?? [];
-  let total = scenes.reduce((s, sc) => s + (sc.duration_s ?? 0), 0);
+  const overlapFramesOf = (sc, i) => (i > 0 && sc.transition?.type === 'fade' ? Math.round((sc.transition.duration_s ?? 0.4) * fps) : 0);
+  const rows = [];
   scenes.forEach((sc, i) => {
-    if (i > 0 && sc.transition?.type === 'fade') total -= sc.transition.duration_s ?? 0.4;
+    const durationFrames = Math.round((sc.duration_s ?? 0) * fps);
+    const overlapInFrames = overlapFramesOf(sc, i);
+    // 本场景起始帧 = 上一场景结束帧 - 本场景转场重叠帧（首场景为 0）
+    const actualStart = i === 0 ? 0 : rows[i - 1].endFrame - overlapInFrames;
+    rows.push({
+      id: sc.id,
+      engine: sc.engine,
+      durationFrames,
+      duration_s: durationFrames / fps,
+      overlapInFrames,
+      startFrame: actualStart,
+      endFrame: actualStart + durationFrames,
+      start_s: actualStart / fps,
+      end_s: (actualStart + durationFrames) / fps,
+    });
   });
-  return total;
+  const totalFrames = rows.length ? rows[rows.length - 1].endFrame : 0;
+  return { fps, totalFrames, total_s: totalFrames / fps, scenes: rows };
+}
+
+export function totalDuration_s(manifest) {
+  return buildTimeline(manifest).total_s;
+}
+
+// 把时长吸附到不早于目标的下一拍（卡点对齐辅助）：在 beatTimes 中找 >= duration_s 的最小值。
+export function snapDurationToBeat(duration_s, beatTimes = []) {
+  const sorted = [...beatTimes].sort((a, b) => a - b);
+  const hit = sorted.find((t) => t >= duration_s - 1e-9);
+  return hit ?? duration_s;
 }
 
 export function validateManifest(manifest) {
@@ -50,9 +79,11 @@ export function validateManifest(manifest) {
   if (manifest.scenes[0]?.transition?.type && manifest.scenes[0].transition.type !== 'cut') {
     errors.push('首个场景的 transition 必须为 cut');
   }
-  // 字幕时间单调与边界
+  // 字幕时间单调与边界（绝对输出时间轴，总长已扣 xfade 重叠）
+  const totalS = buildTimeline(manifest).total_s;
   for (const sub of manifest.audio?.subtitles ?? []) {
     if (sub.end_s <= sub.start_s) errors.push(`subtitles 时间区间无效: ${sub.start_s} -> ${sub.end_s}`);
+    if (sub.end_s > totalS + 0.05) errors.push(`subtitles end_s=${sub.end_s} 超出总时长 ${totalS.toFixed(2)}s（含 xfade 重叠已扣）`);
   }
   return { ok: errors.length === 0, errors };
 }

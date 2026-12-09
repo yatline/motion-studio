@@ -1,9 +1,11 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { T1Scene } from './T1Scene.jsx';
+import { T6Scene } from './T6Scene.jsx';
 
 export const Root = () => {
   return (
+    <>
     <Composition
       id="T1Scene"
       component={T1Scene}
@@ -25,5 +27,26 @@ export const Root = () => {
         footer: 'MOTION STUDIO · T1 KINETIC TYPE',
       }}
     />
+    <Composition
+      id="T6Scene"
+      component={T6Scene}
+      durationInFrames={240}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{
+        theme: { bg: '#0B0E14', fg: '#F2F4F8', muted: '#9AA3B2', accent: '#5B8CFF', accent2: '#F0B24A' },
+        motionPreset: 'premium',
+        topicKicker: 'SPEECH',
+        topicTitle: 'Ask not what your\ncountry can do for you.',
+        topicSub: '',
+        words: [],
+        segments: [],
+        beat_times: [],
+        creditText: '',
+        captionsFallback: '',
+      }}
+    />
+    </>
   );
 };

@@ -121,7 +121,7 @@ function CardsVariant({ frame, theme, personality, params }) {
           );
         })}
       </div>
-      <div style={{ marginTop: 40, color: theme.muted, fontSize: 23, opacity: 0.85 }}>数字在入场后 1.5 秒内完成累加 · 卡片错峰 6 帧</div>
+      <div style={{ marginTop: 40, color: theme.muted, fontSize: 23, opacity: 0.85 }}>{params.footnote ?? '把注意力，留给真正重要的事。'}</div>
     </AbsoluteFill>
   );
 }
@@ -176,21 +176,35 @@ function SloganVariant({ frame, fps, theme, personality, content }) {
 
 export const T1Scene = (props) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const theme = props.theme ?? { bg: '#0D1017', fg: '#F2F4F8', muted: '#9AA3B2', accent: '#5B8CFF', accent2: '#F0B24A' };
   const personality = getPersonality(props.motionPreset ?? 'premium');
   // Motion 纯函数缓动的存在性自检（实际逐帧曲线由 Remotion Easing.bezier 同参复现）
   void cubicBezier;
+  // 离场编排（WP2 整改1）：场景在转场重叠开始「之前」就快速淡出+微移（约比入场快 25%），
+  // 使 xfade 重叠期间旧画面已不可见，杜绝同底色新旧文字叠化重影。
+  // overlapFrames = 下一场景 fade 转场的重叠帧数（由 CLI 按时间轴核算后经 adapter 传入）。
+  const overlap = props.overlapFrames ?? 0;
+  const exitEnd = durationInFrames - overlap;
+  const exitLen = overlap > 0 ? 10 : 8;
+  const exitStart = Math.max(0, exitEnd - exitLen);
+  const ep = Math.min(1, Math.max(0, (frame - exitStart) / exitLen));
+  const exitP = ep * ep; // 加速离场
+  // 入场预推进：fade 转入的场景在重叠开始时已「演」完重叠帧数的入场，
+  // 避免 xfade 中段只剩空底（离场仍按真实帧计算）
+  const animFrame = frame + (props.entranceAdvanceFrames ?? 0);
   return (
     <AbsoluteFill>
       <Background theme={theme} />
-      {props.variant === 'cards' ? (
-        <CardsVariant frame={frame} theme={theme} personality={personality} params={props} />
-      ) : props.variant === 'slogan' ? (
-        <SloganVariant frame={frame} fps={fps} theme={theme} personality={personality} content={props} />
-      ) : (
-        <TitleVariant frame={frame} fps={fps} theme={theme} personality={personality} content={props} />
-      )}
+      <AbsoluteFill style={{ opacity: 1 - exitP, transform: `translateY(${-18 * exitP}px)` }}>
+        {props.variant === 'cards' ? (
+          <CardsVariant frame={animFrame} theme={theme} personality={personality} params={props} />
+        ) : props.variant === 'slogan' ? (
+          <SloganVariant frame={animFrame} fps={fps} theme={theme} personality={personality} content={props} />
+        ) : (
+          <TitleVariant frame={animFrame} fps={fps} theme={theme} personality={personality} content={props} />
+        )}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
