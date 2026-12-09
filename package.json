@@ -1,0 +1,37 @@
+{
+  "name": "motion-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "通用动效与自动视频工作台（WP0 脚手架：核心栈探针）",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "probe:node": "node scripts/probe_node.mjs",
+    "verify:test": "bash scripts/make_synthetic_test.sh && python3 scripts/verify_video.py samples/test_tone_2s.mp4 --expected-width 640 --expected-height 360 --expected-duration 2.0 --expect-audio"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.0.0",
+    "@react-three/fiber": "^9.0.0",
+    "@react-three/postprocessing": "^3.0.0",
+    "@react-three/rapier": "^2.0.0",
+    "@remotion/cli": "^4.0.0",
+    "@remotion/renderer": "^4.0.0",
+    "gsap": "^3.12.0",
+    "lottie-web": "^5.12.0",
+    "motion": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0",
+    "three": "^0.187.0",
+    "three.quarks": "^0.18.0",
+    "tweakpane": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.0.0"
+  }
+}

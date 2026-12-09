@@ -1,0 +1,73 @@
+# Motion Studio 状态账本
+
+- 工作包：WP0（环境脚手架、验收器与 20 工具真实探针）
+- 日期：2026-12-10
+- 工作目录：`/home/ytl/Projects/_worktrees/motion-studio-dev`（分支 `feat/workbench`）
+- 隔离约束遵守：未修改 `/home/ytl/Projects/paseo` 与 `/home/ytl/Projects/ai-auto-clip` 任何文件（仅只读取了其 `tools/download_asr.py` 头部作路线参考）；媒体命令用本目录 `./bin/ffmpeg|ffprobe`（FFmpeg 9.0.1）。
+- 本机硬件/环境基线：Node v22.23.2、npm 10.9.8、Python 3.10.12、8 核、15GiB 内存（可用 ~5.6GiB）、磁盘余 606G；**无 NVIDIA GPU**（无 `nvidia-smi`、无 `/dev/nvidia*`，仅 Intel Iris Xe 核显）；libcairo/libpango 系统库与头文件齐全；**无 LaTeX**、**无 Blender 二进制**、**无 ImageMagick（`magick`/`convert` 均无）**；Chrome 在位（`/usr/bin/google-chrome`）；npm/PyPI 直连与 `127.0.0.1:7897` 代理均可达。
+
+## 交付物 A：隔离脚手架（完成）
+
+- 目录：`src/`（源码占位，WP1 起填充）、`scripts/`（探针/验收/合成脚本）、`docs/`（账本与预设笔记）、`samples/`（合成测试片）、`outputs/`（evidence 与 probes 产物）、`probes/refs/`（5 个技法仓浅克隆，已 gitignore）。
+- Node：`package.json` + `package-lock.json`（4647 行，313 包，安装耗时 ~21s）。栈：React 19.3.1、Remotion 4.0.549、Motion 15.0.2、Three 0.187.0、GSAP 3.15.1、lottie-web 5.13.0、Tweakpane 4.0.5、@react-three/fiber 9.8.2、drei 10.7.9、rapier 2.2.0、postprocessing 3.2.2、three.quarks 0.18.0。
+  - 坑记录：`three` 版本号必须写 `^0.187.0`（写 `^0.1` 会装到旧版导致 peer 解析失败，已修正）。
+- Python：项目内 `.venv`（Python 3.10.12），未用全局 pip。直接依赖见 `requirements.txt`，一键复现：`bash scripts/setup_python.sh`（顺序：先 CPU 索引装 `torch==2.8.0+cpu`/`torchaudio==2.8.0+cpu`，再 `--no-deps` 装 `whisperx==3.8.6`，最后装其余依赖——避开 PyPI 默认的 CUDA 版 torch 与一堆 `nvidia-*` 轮子，本机无独显装了纯浪费）。`.venv` 约 2.1G、`node_modules` 约 519M，均 gitignore。
+  - 依赖冲突如实记录：`whisperx 3.8.6` 声明 `huggingface-hub<1.0.0`，实际装入 2.6.0（transformers 5.20.2 所需）；`torchcodec 0.17.0` 与其 `<0.8` 声明不符且缺 `libnvrtc`（CUDA 编解码库），但 CPU 内存音频路径不受影响（探针已实证）。WP2 强制对齐（align）大概率需先固定 hub/transformers 版本组合，届时再处理，不在 WP0 扩围。
+
+## 交付物 B：客观验收器（完成，正反两例实测通过）
+
+- `scripts/verify_video.py`：参数为视频路径 + 可选 `--expected-width/height/duration`、`--duration-tolerance`、`--expect-audio/--no-audio`、`--evidence-dir`、`--frames`。做四件事：① ffprobe 规格核查；② 全片解码（`-v error -f null -`）；③ 音轨响度（volumedetect 解析 mean/max dB，静音判 fail）；④ 均匀抽 4 帧 PNG + 写 `report.json`。退出码 0=全过。
+- 合成测试片：`bash scripts/make_synthetic_test.sh` 用 `./bin/ffmpeg` 的 `testsrc2`（640x360@30）+ 880Hz 正弦波生成 `samples/test_tone_2s.mp4`（2.000s、h264+aac、响度 mean -21.0dB / max -13.5dB）。
+- 正例实测（期望 640x360/2.0s/有音轨）：10 项检查全 pass、退出码 0，4 帧与报告落在 `outputs/evidence/test_tone_2s/`。
+- 反例实测（期望宽 1080）：正确以退出码 1 失败，唯一失败项 `width: actual=640 expected=1080`。
+- 复跑命令见交工报告；监工可直接：`python3 scripts/verify_video.py samples/test_tone_2s.mp4 --expected-width 640 --expected-height 360 --expected-duration 2.0 --expect-audio`。
+
+## 交付物 C/D：20 工具逐项核验表
+
+状态词：已验证 = 本机真实装好并跑过最小功能探针；技法吸收 = 已拉取并提炼规则进 `docs/presets-from-skills.md`，运行时不整仓依赖；降级替代 = 原路不可行已定替代路线；受阻需系统包 = 缺系统级依赖、需用户级替代或系统包，本工作包不卡 sudo。
+
+| # | 名称 | 归位角色 | 许可证 | 状态 | 实测证据或耗时 |
+|---|---|---|---|---|---|
+| 01 | motion-design-skill (lottiefiles/motion-design-skill) | 全局动效规范：时长表/缓动纪律/迪士尼 12 法则/1/3 编排规则 → manifest 预设 | MIT | 技法吸收 | 浅克隆 340K 读 SKILL.md，规则提炼见 presets 笔记 01 节 |
+| 02 | Motion (motiondivision/motion) | React 弹簧物理动效与转场（Remotion 场景内） | MIT | 已验证 | npm `motion@15.0.2`；探针 `animate=function`、`motion/react` 的 `motion` 组件=function（`scripts/probe_node.mjs`） |
+| 03 | Remotion Skills (remotion-dev/skills) | Remotion 官方技能分册结构参考（create/markup/captions/…） | **无 LICENSE 文件**（GitHub API license=None） | 技法吸收 | 浅克隆 2.4M，读 best-practices 路由分册；仅吸收结构做法，不复制文本/代码 |
+| 04 | hairline (lucasmarkes/hairline) | T5 SVG 等距单线图形技法（tour 巡演/单参数三档） | MIT | 技法吸收 | 浅克隆 12M，读 hairline-create SKILL.md；WP3 以 stroke 描绘动画复刻技法，不搬其 kernel |
+| 05 | anatomy (wheresryan22/anatomy) | T2 等距机械剖面技法（零件清单/深度序/几何审计） | MIT | 技法吸收 | 浅克隆 40M，读 SKILL.md 主干；WP3 按其零件数据结构自写子集 |
+| 06 | anatomy-reveal-skill (annnguyentt) | T2 产品拆解成片流程（spec→建模→镜头节拍→爆炸合拢） | MIT | 技法吸收 | 浅克隆 5.8M（含 demo mp4），读 SKILL.md；其管线依赖 Chrome（在位）+ ImageMagick `magick`（**缺失**），WP3 前需定替代编码步 |
+| 07 | Blender (blender/blender) | 可选重型 3D（硬表面/骨骼动画），WP5 门控 | GPL-3.0（COPYING 文件） | 受阻需系统包 | 本机无 blender 二进制；apt 候选 3.0.1 需 sudo（不用）；官方用户级 tarball 可达（4.5.3，377MB，HEAD 200 实测），WP5 如需在工作树内解压使用 |
+| 08 | Three.js (mrdoob/three.js) | 3D 引擎底座（T2/T3） | MIT | 已验证 | `three@0.187.0`；探针 Vector3 向量运算微测通过 |
+| 09 | react-three-rapier (pmndrs) | 3D 物理（真实碰撞/刚体） | MIT | 已验证 | `@react-three/rapier@2.2.0`；Node 导入 `Physics`/`RigidBody` 存在（WASM 渲染探针延至 WP3 浏览器/Remotion 场景） |
+| 10 | react-postprocessing (pmndrs) | 电影后期（辉光/景深/暗角） | MIT | 已验证 | `@react-three/postprocessing@3.2.2`；导入 `EffectComposer`/`Bloom` 存在 |
+| 11 | three.quarks (Alchemist0823) | GPU 粒子与视觉特效 | MIT | 已验证 | `three.quarks@0.18.0`；导入 `ParticleSystem`/`BatchedParticleRenderer` 存在（注意现版类名为 Batched*，非 Batch*） |
+| 12 | Tweakpane (cocopon) | 工作台参数实时调试面板（WP6） | MIT | 已验证 | `tweakpane@4.0.5`；导入 `Pane` 构造器存在（DOM 实例化延至 WP6 浏览器环境） |
+| 13 | GSAP (greensock/GSAP) | 时间轴动画（SVG/HTML 场景） | npm 声明 Standard 'no charge' license（gsap.com/standard-license，含全部插件免费）；仓库根目录无独立 LICENSE 文件（GitHub API 404） | 已验证 | `gsap@3.15.1`；探针真跑 tween：paused 补间 progress(0.5) 后 x=75（默认缓动下值正确） |
+| 14 | Remotion (remotion-dev/remotion) | **主力可编程视频引擎**（T1 等所有程序化场景） | **自定义 Remotion License（非 OSI 开源）**：个人、≤3 名员工的营利组织、非营利、评估用途可免费商用；超出需 Company License。v5 将微调（见 node_modules/remotion/LICENSE.md） | 已验证 | `remotion@4.0.549` + `@remotion/renderer` 导入 `renderMedia`/`selectComposition` 存在；CLI 冒烟输出 `@remotion/cli 4.0.549`（该 CLI 无 `--version` 子命令，退出码 1 但版本+帮助正常打印）。**真渲染 2s 成片的探针在 WP1；WP0 未谎称已渲染** |
+| 15 | Manim (ManimCommunity/manim) | T4 数学/几何科普动画 | MIT | 已验证 | venv 中 `manim==0.19.1`；pycairo/manimpango 本地编译 wheels 成功（用系统 cairo.h/pango 头文件，无 sudo）；真渲染 1s `ProbeCircle`（480p15）经验收器核验：854x480、1.000s、无音轨、全过。**XeLaTeX 缺失，Tex/MathTex 场景不可用**，WP4 只用非 Tex 场景或先定用户级 TeX 替代 |
+| 16 | Lottie (airbnb/lottie-web) | 矢量动画播放/录制（T8） | MIT | 已验证 | `lottie-web@5.13.0`；Node 导入层 ok，但 `loadAnimation` 在纯 Node 下不可用（默认导出为空对象，属浏览器/DOM 库）——功能渲染探针延至 WP3 无头 Chrome/Remotion，届时以真帧为准，不以此行冒充渲染通过 |
+| 17 | Openverse API (WordPress/openverse) | 免 Key 检索免费音乐/音效素材 | 代码 MIT；**每条音频自带独立 license**（cc0/by/by-nc/…，检索结果含 `license` 字段） | 已验证 | `scripts/probe_openverse.py` 实测：匿名检索 "ocean waves" 1.24s/0.4s 返回 240 条，首条 cc0、次条 by-nc（商用选用时必须按 license 字段过滤掉 nc/nd） |
+| 18 | librosa (librosa/librosa) | 自动卡点（BPM/节拍网格驱动切镜） | ISC | 已验证 | venv `librosa==0.11.0`；探针合成 120BPM 点击轨 4s → 估计 117.45 BPM（误差 2.55，pass），首跑含 numba 编译 19.2s。结论：合规可用，节拍对齐容差按 ±3BPM 设计 |
+| 19 | WhisperX (m-bain/whisperX) | 精准字幕打轴（词级时间戳） | BSD-2-Clause | 已验证 | venv `whisperx==3.8.6` + torch 2.8.0+cpu；探针 `scripts/probe_whisperx.py`：tiny 模型 CPU int8 转录官方 jfk.flac（11s 英文语音），加载（含 pyannote VAD）5.0s、转录 0.58s，文本完全正确。**未探针项**：强制对齐（alignment，wav2vec2 经 torchaudio）与说话人分离，WP2 做；依赖冲突见交付物 A 的记录 |
+| 20 | FFmpeg (FFmpeg/FFmpeg) | 终合成/转码/拼接/响度（全管线底座） | LGPL/GPL 混合（依构建开启的组件而定，LICENSE.md 为 NOASSERTION）；本机构建为 n9.0.1 | 已验证 | `./bin/ffmpeg` 9.0.1 已实用于：合成测试片生成、验收器全程（ffprobe/解码/volumedetect/抽帧）、Manim 拼接合并 |
+
+### 补充事实（不在 20 之内、影响后续 WP）
+
+- hairline/anatomy/anatomy-reveal 三仓都带浏览器截图审计与 4× 肉眼核查文化；本工作台验收已对齐为「验收器客观项 + 4 帧目检」，不引入其重型审计脚本到 WP0。
+- `ai-auto-clip` 已有 faster-whisper-small 模型与下载底座（`tools/download_asr.py`、`models/whisper-small`），WP2 如 WhisperX 对齐路线过重，可借鉴其 int8 CPU 路线，但仍在本工作树内独立实现，不回写对方仓库。
+
+## WP0 探针脚本清单（监工复跑入口，均已实跑通过）
+
+| 脚本 | 内容 | invocations |
+|---|---|---|
+| `scripts/verify_video.py` | 验收器（交付物 B） | `python3 scripts/verify_video.py samples/test_tone_2s.mp4 --expected-width 640 --expected-height 360 --expected-duration 2.0 --expect-audio` |
+| `scripts/make_synthetic_test.sh` | 生成 2s 合成测试片 | `bash scripts/make_synthetic_test.sh` |
+| `scripts/probe_node.mjs` | Node 核心栈导入+微功能 | `node scripts/probe_node.mjs`（结果 `outputs/probes/node-probe.json`） |
+| `scripts/probe_librosa.py` | BPM 估计探针 | `.venv/bin/python scripts/probe_librosa.py` |
+| `scripts/probe_whisperx.py` | WhisperX CPU int8 转录探针（首次需 HF 下载 tiny 与 JFK 样音，经代理环境） | `PATH=$PWD/bin:$PATH .venv/bin/python scripts/probe_whisperx.py` |
+| `scripts/probe_openverse.py` | Openverse 免 Key 检索探针 | `.venv/bin/python scripts/probe_openverse.py` |
+| `scripts/probe_github_licenses.py` | 20 仓许可证 API 探针 | `.venv/bin/python scripts/probe_github_licenses.py` |
+| `probes/manim_probe/scene.py` | Manim 渲染探针场景（1s 圆） | `PATH=$PWD/bin:$PATH .venv/bin/manim -ql --format=mp4 --media_dir outputs/probes/manim_media probes/manim_probe/scene.py ProbeCircle` |
+| `scripts/setup_python.sh` | Python 环境一键复现 | 见文件头注释（串行重任务，勿并发） |
+
+## WP0 未做/顺延（不冒充完成）
+
+- Remotion 真渲染成片（WP1）；Three/Rapier/Postprocessing/quarks/Motion/Tweakpane/Lottie 的浏览器帧级渲染（WP3/WP6）；WhisperX 强制对齐（WP2）；Blender 下载解压与无头渲染（WP5 门控）；ImageMagick 缺失对 anatomy-reveal 编码步的影响（WP3 定替代）；Manim Tex 场景（缺 LaTeX，WP4 前定方案）。

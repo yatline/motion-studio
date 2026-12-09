@@ -5,3 +5,7 @@ __pycache__/
 outputs/tmp/
 *.log
 .DS_Store
+
+probes/refs/
+outputs/probes/manim_media/
+outputs/probes/jfk.flac

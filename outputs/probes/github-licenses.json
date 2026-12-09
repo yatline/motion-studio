@@ -1,0 +1,165 @@
+{
+  "generated_at": "2026-12-10T07:09:29+0800",
+  "results": [
+    {
+      "num": 1,
+      "repo": "lottiefiles/motion-design-skill",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 2,
+      "repo": "motiondivision/motion",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE.md"
+    },
+    {
+      "num": 3,
+      "repo": "remotion-dev/skills",
+      "status": "http-404",
+      "spdx": null,
+      "name": null,
+      "path": null
+    },
+    {
+      "num": 4,
+      "repo": "lucasmarkes/hairline",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 5,
+      "repo": "wheresryan22/anatomy",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 6,
+      "repo": "annnguyentt/anatomy-reveal-skill",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 7,
+      "repo": "blender/blender",
+      "status": "ok",
+      "spdx": "NOASSERTION",
+      "name": "Other",
+      "path": "COPYING"
+    },
+    {
+      "num": 8,
+      "repo": "mrdoob/three.js",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 9,
+      "repo": "pmndrs/react-three-rapier",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 10,
+      "repo": "pmndrs/react-postprocessing",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 11,
+      "repo": "Alchemist0823/three.quarks",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 12,
+      "repo": "cocopon/tweakpane",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE.txt"
+    },
+    {
+      "num": 13,
+      "repo": "greensock/GSAP",
+      "status": "http-404",
+      "spdx": null,
+      "name": null,
+      "path": null
+    },
+    {
+      "num": 14,
+      "repo": "remotion-dev/remotion",
+      "status": "ok",
+      "spdx": "NOASSERTION",
+      "name": "Other",
+      "path": "LICENSE.md"
+    },
+    {
+      "num": 15,
+      "repo": "ManimCommunity/manim",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 16,
+      "repo": "airbnb/lottie-web",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE.md"
+    },
+    {
+      "num": 17,
+      "repo": "WordPress/openverse",
+      "status": "ok",
+      "spdx": "MIT",
+      "name": "MIT License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 18,
+      "repo": "librosa/librosa",
+      "status": "ok",
+      "spdx": "ISC",
+      "name": "ISC License",
+      "path": "LICENSE.md"
+    },
+    {
+      "num": 19,
+      "repo": "m-bain/whisperX",
+      "status": "ok",
+      "spdx": "BSD-2-Clause",
+      "name": "BSD 2-Clause \"Simplified\" License",
+      "path": "LICENSE"
+    },
+    {
+      "num": 20,
+      "repo": "FFmpeg/FFmpeg",
+      "status": "ok",
+      "spdx": "NOASSERTION",
+      "name": "Other",
+      "path": "LICENSE.md"
+    }
+  ]
+}

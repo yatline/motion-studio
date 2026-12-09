@@ -1,0 +1,13 @@
+{
+  "whisperx_file": "/home/ytl/Projects/_worktrees/motion-studio-dev/.venv/lib/python3.10/site-packages/whisperx/__init__.py",
+  "device": "cpu",
+  "compute_type": "int8",
+  "model": "tiny",
+  "sample": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/probes/jfk.flac",
+  "sample_bytes": 1152693,
+  "load_s_incl_download": 5.0,
+  "transcribe_s": 0.58,
+  "language": "en",
+  "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+  "pass": true
+}

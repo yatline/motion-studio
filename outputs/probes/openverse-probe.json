@@ -1,0 +1,20 @@
+{
+  "url": "https://api.openverse.org/v1/audio/?q=ocean+waves&page_size=2&fields=title%2Clicense%2Curl%2Ccreator",
+  "elapsed_s": 0.38,
+  "result_count": 240,
+  "results": [
+    {
+      "title": "Zen Ocean Waves,Ocean Waves Ambience.mp3",
+      "license": "cc0",
+      "url": "https://cdn.freesound.org/previews/456/456899_9518146-hq.mp3",
+      "creator": "INNORECORDS"
+    },
+    {
+      "title": "Crashing Ocean Waves (3 hours) To Relax, Sleep, or Meditate",
+      "license": "by-nc",
+      "url": "https://cdn.freesound.org/previews/263/263995_3076984-hq.mp3",
+      "creator": "hansende"
+    }
+  ],
+  "pass": true
+}

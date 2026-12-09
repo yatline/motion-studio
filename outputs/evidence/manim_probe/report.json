@@ -1,0 +1,56 @@
+{
+  "video": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/probes/manim_media/videos/scene/480p15/ProbeCircle.mp4",
+  "ffmpeg": "/home/ytl/Projects/_worktrees/motion-studio-dev/bin/ffmpeg",
+  "ffprobe": "/home/ytl/Projects/_worktrees/motion-studio-dev/bin/ffprobe",
+  "video_stream": {
+    "codec": "h264",
+    "width": 854,
+    "height": 480,
+    "fps": 15.0,
+    "pix_fmt": "yuv420p"
+  },
+  "audio_stream": null,
+  "duration_s": 1.0,
+  "size_bytes": 6856,
+  "loudness": null,
+  "frames": [
+    "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/manim_probe/frame_01_t0.12s.png",
+    "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/manim_probe/frame_02_t0.38s.png",
+    "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/manim_probe/frame_03_t0.62s.png",
+    "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/manim_probe/frame_04_t0.88s.png"
+  ],
+  "decode_stderr_tail": "",
+  "checks": [
+    {
+      "name": "has_video_stream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fps_positive",
+      "pass": true,
+      "detail": "fps=15.0"
+    },
+    {
+      "name": "duration",
+      "pass": true,
+      "detail": "actual=1.000s expected=1.0±0.8"
+    },
+    {
+      "name": "no_audio_stream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full_decode",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "frames_extracted",
+      "pass": true,
+      "detail": "4/4"
+    }
+  ],
+  "ok": true
+}

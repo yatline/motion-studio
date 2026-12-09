@@ -1,0 +1,18 @@
+{
+  "librosa_version": "0.11.0",
+  "input_wav": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/probes/click_120bpm_4s.wav",
+  "expected_bpm": 120.0,
+  "estimated_bpm": 117.45,
+  "error_bpm": 2.55,
+  "beats_s": [
+    0.766,
+    1.277,
+    1.765,
+    2.276,
+    2.763,
+    3.274,
+    3.762
+  ],
+  "elapsed_s": 19.21,
+  "pass": true
+}

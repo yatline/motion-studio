@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-12-09T23:11:02.448Z",
+  "node": "v22.23.2",
+  "exists_lockfile": true,
+  "results": [
+    {
+      "name": "remotion",
+      "version": "4.0.549",
+      "license": "SEE LICENSE IN LICENSE.md",
+      "status": "import-ok",
+      "ms": 44,
+      "micro": "AbsoluteFill=object useCurrentFrame=function"
+    },
+    {
+      "name": "@remotion/renderer",
+      "version": "4.0.549",
+      "license": "SEE LICENSE IN LICENSE.md",
+      "status": "import-ok",
+      "ms": 93,
+      "micro": "renderMedia=function selectComposition=function"
+    },
+    {
+      "name": "motion",
+      "version": "15.0.2",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 76,
+      "micro": "animate=function"
+    },
+    {
+      "name": "motion/react",
+      "license": "(see LICENSE file)",
+      "status": "import-ok",
+      "ms": 62,
+      "micro": "motion component=function"
+    },
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 27,
+      "micro": "Vector3 add -> (5,2,2)"
+    },
+    {
+      "name": "gsap",
+      "version": "3.15.1",
+      "license": "Standard 'no charge' license: https://gsap.com/standard-license.",
+      "status": "import-ok",
+      "ms": 11,
+      "micro": "gsap.version=3.15.1 tween x@50%=75"
+    },
+    {
+      "name": "lottie-web",
+      "version": "5.13.0",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 44,
+      "micro": "node default keys=0, loadAnimation=undefined (DOM/browser dep; render probe deferred to WP3 headless browser)"
+    },
+    {
+      "name": "tweakpane",
+      "version": "4.0.5",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 8,
+      "micro": "Pane=function"
+    },
+    {
+      "name": "@react-three/fiber",
+      "version": "9.8.2",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 30,
+      "micro": "Canvas=function createRoot=function"
+    },
+    {
+      "name": "@react-three/drei",
+      "version": "10.7.9",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 353,
+      "micro": "Float=object OrbitControls=object"
+    },
+    {
+      "name": "@react-three/rapier",
+      "version": "2.2.0",
+      "license": "(see LICENSE file)",
+      "status": "import-ok",
+      "ms": 27,
+      "micro": "Physics=function RigidBody=object"
+    },
+    {
+      "name": "@react-three/postprocessing",
+      "version": "3.2.2",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 26,
+      "micro": "EffectComposer=object Bloom=function"
+    },
+    {
+      "name": "three.quarks",
+      "version": "0.18.0",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 10,
+      "micro": "ParticleSystem=function BatchedParticleRenderer=function"
+    },
+    {
+      "name": "react",
+      "version": "19.3.1",
+      "license": "MIT",
+      "status": "import-ok",
+      "ms": 0,
+      "micro": "version=19.3.1"
+    },
+    {
+      "name": "@remotion/cli (bin)",
+      "version": "4.0.549",
+      "license": "SEE LICENSE IN LICENSE.md",
+      "status": "cli-ok",
+      "ms": 0,
+      "micro": "exit=1 out=@remotion/cli 4.0.549 | © 2026 Remotion AG |  | Available commands: |  | remotion studio <entry-point>? | Start the Remotion Studio."
+    }
+  ]
+}

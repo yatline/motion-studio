@@ -1,0 +1,14 @@
+# Motion Studio Python 直接依赖（完整冻结见部署时 pip freeze 输出说明，见 docs/STATE.md）
+# 安装顺序不可交换：先装 CPU 版 torch/torchaudio，再装 whisperx 本体与其余依赖，
+# 避开默认索引的 CUDA 版 torch（nvidia-* 轮子，本机无独显纯属浪费）。
+# 一键复现：bash scripts/setup_python.sh
+librosa==0.11.0
+manim==0.19.1
+numpy==2.2.6
+soundfile==0.14.0
+faster-whisper==1.2.1
+transformers==5.20.2
+pyannote-audio==4.0.7
+pandas==2.3.3
+nltk==3.10.4
+omegaconf==2.3.1
