@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "等距线条 · 单线艺术 T5",
+    "aspect": "16:9",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "theme": {
+      "bg": "#0B0E14",
+      "fg": "#F2F4F8",
+      "muted": "#9AA3B2",
+      "accent": "#5B8CFF",
+      "accent2": "#F0B24A"
+    },
+    "motionPreset": "premium"
+  },
+  "audio": {
+    "source": {
+      "kind": "synth",
+      "synthPattern": "chords"
+    },
+    "bpm": 84,
+    "beat_times": [],
+    "subtitles": [],
+    "target_lufs": -14,
+    "fade_in_s": 0.15,
+    "fade_out_s": 0.3
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "engine": "remotion-t5",
+      "duration_s": 5,
+      "transition": {
+        "type": "cut"
+      },
+      "camera": {
+        "type": "static"
+      },
+      "params": {
+        "seed": 7
+      },
+      "content": {
+        "caption": "等距线条 · 单线描绘"
+      }
+    }
+  ]
+}

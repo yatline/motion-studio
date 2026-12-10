@@ -147,3 +147,45 @@ node src/cli.mjs render <manifest.json> --out <output.mp4>
 - 耗时：T6 场景渲染 25.6s、全程约 29s（串行）；T1 重渲全程约 25s。
 - 未代替人工听看项：混音平衡只以响度数值与 sidechain 参数为准，未宣称听感达标；建议监工审片时听一遍人声/BGM 平衡。
 - 未做：中文语音 align 实测（本次样本为英文，`--language en`；zh 对齐模型 WP2 后续包再验）、WhisperX 说话人分离、字幕烧录路径在 T6 上刻意关闭（`burn_in:false`，字幕由 Remotion 渲染避免双字幕）。
+
+---
+
+## WP3：T6 去重 + 五大多引擎适配器全接入（2026-12-10 完成）
+
+全部经统一入口串行渲染（`node src/cli.mjs render samples/manifests/tN_demo.json --out outputs/gallery/…`）：`remotion-t2 / remotion-t3 / manim / remotion-t5 / remotion-t8` 已注册进 `src/engines/index.mjs`，与既有 `remotion-t1 / remotion-t6` 共用 manifest 契约、时间轴与 FFmpeg 终合成。渲染严格串行（逐条命令执行，无并发 Chrome/Manim）。
+
+### T6 排版去重（整改）
+- 中部大字改为 5 词焦点滑动窗口（当前词前 1 后 3，随句切换），底部胶囊改为 8 词滑动窗口；不再上下重复整句。重渲目检：第 3 帧中部仅 "not what your country can"、胶囊为 "ask not … do for" 窗口，两层内容交错互补；逐词高亮在第 4 帧（上轮）已验证。
+
+### T2 产品解剖 / 3D 爆炸拆解（`src/remotion/T2Scene.jsx` + `remotion-t2`）
+- 精密镜头组 8 零件真实建模：卡口环（螺丝+红点标记）、光圈环/对焦环（36 齿滚花）、后组镜片、内镜筒、主镜筒、前环、双层镀膜前玻璃（球面盖+背板），金属/玻璃/涂层材质区分，RoomEnvironment 环境反射。
+- 叙事弧线（6s/180f）：合拢态环绕运镜（1.9s）→ 按轴向缓动爆炸（标签投影升级：每帧以同参数相机矩阵把零件锚点投影到屏幕，左右分列标签+引线+锚点，全部零件入画）→ 合拢复位定格。渲染全程 Remotion/WebGL + FFmpeg 编码，未用 ImageMagick。
+- 耗时：渲染 35.1s；验收 12 项全 pass（最大相邻帧差 10.608），证据 `outputs/evidence/T2_product_anatomy/`。
+
+### T3 真实物理 + 粒子 + 电影后期（`src/remotion/T3Scene.jsx` + `remotion-t3`）
+- **物理确定性（按派单铁律）**：Rapier 世界逐帧预计算——每帧渲染时从初始条件以固定 dt=1/60 步进 `frame×2` 次取刚体快照，位置纯函数 of frame，不依赖墙钟/`useFrame` delta（已在 Node 侧复算验证快照值与浏览器一致）。9 颗发光刚体在玻璃箱内真实碰撞弹跳（restitution 0.86），第 140 帧已落定箱底。
+- **Rapier API 坑（已修）**：`RigidBodyDesc.setLinvel` 收 (x,y,z) 三参、`setAngvel` 收 Vector 对象；写反任意一个都会产生 NaN 位置整场不可见（Node 侧逐项二分定位）。另：Rapier 初始化必须在 Canvas 首次 advance 前完成——改为在组合层 `delayRender` 挂起捕获、init 完才挂载 ThreeCanvas（子场景内等 ready 会被 sequencer 的空帧捕获吞掉）。
+- **Bloom 踩坑与替代（重要）**：`@react-three/postprocessing` 的 EffectComposer 与 `@remotion/three` ThreeCanvas 时序不兼容（开启即全黑帧，实测）。现改用 three addons 同名管线（EffectComposer+RenderPass+UnrealBloomPass+OutputPass）在 `useFrame` 优先级 1 手工接管渲染，并用自有相机逐帧驱动 RenderPass（不依赖 drei PerspectiveCamera 的注册时序，实测否则画面缩放错位）。辉光强度克制于 0.45。
+- **粒子说明（如实记录）**：three.quarks 系统已按确定性语义接入（种子随机补丁 + 逐帧预步进 `batch.update(1/30)×frame` + 发射器矩阵同步），但其批渲染输出在 @remotion/three sequencer 下经 Points/Sprite/Mesh(emissive) 四种渲染模式实测均不呈现（批节点存在但画面无粒子）。成片可见的火花轨迹由同种子解析弹道 Points 层保证（逐帧纯函数）；quarks 代码路径保留在组件内，待上游兼容修复后可直接切换为其输出。初版 Emission 的 `ColorOverLife` 亦已移除（其在 sequencer 下产出黑粒子，属同类不呈现问题）。
+- 耗时：渲染 49.8s（SwiftShader 软件 WebGL，串行）；验收 12 项全 pass（最大相邻帧差 23.097），证据 `outputs/evidence/T3_3d_physics_fx/`。
+
+### T4 数学科普（`src/engines/manim.mjs`，引擎名 `manim`）
+- 适配器由 manifest 参数生成参数化 Manim 场景（class 名由 scene.id 派生），调用 `.venv/bin/manim -qm`（720p30）渲染片段后回填 CLI 终合成；视频轨与既有引擎同契约（转场/音轨在合成层统一处理）。
+- 内容（6s）：傅里叶级数——五环周转动链（epicycle）+ 琥珀色轨迹描绘闭合圆周，下方 Axes 波形随相位展开 + 移动光点；标题/公式为 Pango Text 中英双语（Σ 与中文标注齐全，无豆腐块），全程规避 Tex/MathTex。
+- 耗时：Manim 渲染约 4.6s（Cairo 渲染器 + 本仓 ffmpeg 在 PATH）；验收 12 项全 pass（最大相邻帧差 1.582——曲线描绘类低动量画面属正常），证据 `outputs/evidence/T4_manim_math/`。
+
+### T5 SVG 单线艺术（`src/remotion/T5Scene.jsx` + `remotion-t5`）
+- 等距线条建筑群：地面网格 + 9 栋线框塔（英雄塔琥珀色带天线），124 条边按 `strokeDashoffset` 逐帧渐进描绘（前后辉光双层）+ 太阳圆环同步描绘；镜头巡演：英雄塔特写（2.05x）→ 平移至次景深 → 拉远全景收尾并淡入图注。
+- 踩坑已修：SVG 元素须显式绝对定位（静态 svg 会被背景 AbsoluteFill 压在下层整场不可见）；等距坐标须乘像素尺度（初版城市只有 20px）。
+- 耗时：渲染 18.7s；验收 12 项全 pass（最大相邻帧差 18.439），证据 `outputs/evidence/T5_svg_hairline/`。
+
+### T8 GSAP × Lottie 确定性录制（`src/remotion/T8Scene.jsx` + `remotion-t8`）
+- React 只渲染空容器，DOM 卡片由 effect 一次建好；GSAP 时间轴暂停后每帧 `timeline.time(frame/fps)` 步进（卡片入场→逐字→三指标条→弹性徽章），Lottie 每帧 `goToAndStop(frame, true)`，零实时计时器依赖。
+- Lottie 数据为本仓手工构建的真实多层 JSON（弹跳球挤压拉伸 + 双轨迹尾 + 扩散描边环，30fps/150 帧），经独立无头 Chrome 页面对照验证后修三坑：① 关键帧缺缓动对象会整层不渲染（须给 scale/position 每个中间帧补 i/o）；② 层结构禁 `parent:0` 等未定义键；③ `layer()` 对静态/关键帧 scale 两种入参的包装须分流（曾产出嵌套 `{a:1,k:{a:0,…}}` 坏数据）。
+- 耗时：渲染 18.6s；验收 12 项全 pass（最大相邻帧差 6.095），证据 `outputs/evidence/T8_gsap_lottie/`。
+
+### WP3 渲染耗时汇总（串行，含终合成）
+T6 重渲 30.0s · T2 36.5s · T3 52.0s · T4 5.6s · T5 20.8s · T8 19.7s。七片（T1–T6+T8）验收器均 12 项全 pass 且 yuv420p。
+
+### WP3 未做/顺延
+- three.quarks 批渲染在 sequencer 下的呈现问题（见 T3 节，如实记录）；`@react-three/postprocessing` 本体未启用（手工 three addons 管线替代，原因见 T3 节）；T2 玻璃件在合拢态的灰面质感为 SwiftShader 无环境贴图上限内的近似（已用背板+镀膜色补正），真机 GPU 上表现会更好。

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "精密镜头组 · 产品解剖 T2",
+    "aspect": "16:9",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "theme": {
+      "bg": "#0B0E14",
+      "fg": "#F2F4F8",
+      "muted": "#9AA3B2",
+      "accent": "#5B8CFF",
+      "accent2": "#F0B24A"
+    },
+    "motionPreset": "premium"
+  },
+  "audio": {
+    "source": {
+      "kind": "synth",
+      "synthPattern": "drums-chords"
+    },
+    "bpm": 112,
+    "beat_times": [],
+    "subtitles": [],
+    "target_lufs": -14,
+    "fade_in_s": 0.15,
+    "fade_out_s": 0.3
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "engine": "remotion-t2",
+      "duration_s": 6,
+      "transition": {
+        "type": "cut"
+      },
+      "camera": {
+        "type": "static"
+      },
+      "params": {},
+      "content": {
+        "title": "精密镜头组 · 解剖",
+        "subtitle": "合拢 — 爆炸拆解 — 复位"
+      }
+    }
+  ]
+}

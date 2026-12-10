@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "傅里叶级数 · 数学科普 T4",
+    "aspect": "16:9",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "theme": {
+      "bg": "#0B0E14",
+      "fg": "#F2F4F8",
+      "muted": "#9AA3B2",
+      "accent": "#5B8CFF",
+      "accent2": "#F0B24A"
+    },
+    "motionPreset": "premium"
+  },
+  "audio": {
+    "source": {
+      "kind": "synth",
+      "synthPattern": "drums-chords"
+    },
+    "bpm": 100,
+    "beat_times": [],
+    "subtitles": [],
+    "target_lufs": -14,
+    "fade_in_s": 0.15,
+    "fade_out_s": 0.3
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "engine": "manim",
+      "duration_s": 6,
+      "transition": {
+        "type": "cut"
+      },
+      "camera": {
+        "type": "static"
+      },
+      "params": {
+        "kind": "fourier",
+        "title": "傅里叶级数",
+        "subtitle": "圆周叠加 · 绘出任意波形",
+        "formula": "Σ 圆周转动之和 → 任意形状",
+        "amplitudes": [
+          1.9,
+          0.62,
+          0.3,
+          0.16,
+          0.08
+        ],
+        "frequencies": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "content": {}
+    }
+  ]
+}

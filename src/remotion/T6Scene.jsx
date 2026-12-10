@@ -28,6 +28,14 @@ export const T6Scene = (props) => {
   const activeSeg = [...segments].reverse().find((s) => t >= s.start_s) ?? segments[0] ?? null;
   const segWords = activeSeg ? words.filter((w) => w.start_s >= activeSeg.start_s - 1e-6 && w.start_s <= activeSeg.end_s + 1e-6) : [];
   const activeWordIdx = segWords.findIndex((w) => t >= w.start_s && t < w.end_s);
+  // WP3 去重：中部只展示当前朗读的 3–5 词焦点窗口（随句滑动），胶囊为 8 词滑动窗口，杜绝整句上下重复
+  const nextIdx = activeWordIdx >= 0 ? activeWordIdx : segWords.findIndex((w) => t < w.start_s);
+  const anchorIdx = activeWordIdx >= 0 ? activeWordIdx : nextIdx === -1 ? segWords.length - 1 : nextIdx;
+  const clampWindow = (size, before) => Math.min(Math.max(0, anchorIdx - before), Math.max(0, segWords.length - size));
+  const focusStart = segWords.length ? clampWindow(5, 1) : 0;
+  const capStart = segWords.length ? clampWindow(8, 2) : 0;
+  const focusWords = segWords.slice(focusStart, focusStart + 5);
+  const capWords = segWords.slice(capStart, capStart + 8);
 
   // 节拍脉冲：距上一拍的衰减（呼吸感），无拍时为 0
   const lastBeat = [...beats].reverse().find((b) => b <= t);
@@ -103,14 +111,15 @@ export const T6Scene = (props) => {
         {speaking ? 'SPEAKING' : '—'}
       </div>
 
-      {/* 中部大字短语（与底部胶囊逐词同步，当前词取信号色） */}
-      <div style={{ position: 'absolute', top: 1175, left: 84, right: 84, textAlign: 'center', fontSize: 57, fontWeight: 700, lineHeight: 1.38 }}>
-        {segWords.map((w, i) => {
-          const isActive = i === activeWordIdx;
+      {/* 中部焦点大字：只显示当前朗读的 3–5 词窗口，随句切换（WP3 去重） */}
+      <div style={{ position: 'absolute', top: 1195, left: 84, right: 84, textAlign: 'center', fontSize: 64, fontWeight: 700, lineHeight: 1.35 }}>
+        {focusWords.map((w, i) => {
+          const gi = focusStart + i;
+          const isActive = gi === activeWordIdx;
           const done = t >= w.end_s;
           return (
-            <span key={i} style={{ color: isActive ? theme.accent2 : done ? theme.fg : theme.muted, opacity: isActive || done ? 1 : 0.55 }}>
-              {i === 0 ? capitalizeFirst(w.word) : w.word}{' '}
+            <span key={i} style={{ color: isActive ? theme.accent2 : done ? theme.fg : theme.muted, opacity: isActive || done ? 1 : 0.5 }}>
+              {gi === 0 ? capitalizeFirst(w.word) : w.word}{' '}
             </span>
           );
         })}
@@ -132,7 +141,8 @@ export const T6Scene = (props) => {
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 4px' }}>
-          {segWords.map((w, i) => {
+          {capWords.map((w, ci) => {
+            const i = capStart + ci;
             const isActive = i === activeWordIdx;
             const done = t >= w.end_s;
             const progress = isActive ? Math.min(1, Math.max(0, (t - w.start_s) / Math.max(0.001, w.end_s - w.start_s))) : 0;
