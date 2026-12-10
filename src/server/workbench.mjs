@@ -88,11 +88,13 @@ function serveFile(req, res, filePath, contentType) {
         'Content-Range': `bytes ${start}-${clampedEnd}/${st.size}`,
         'Content-Length': clampedEnd - start + 1,
       });
+      if (req.method === 'HEAD') { res.end(); return; }
       createReadStream(filePath, { start, end: clampedEnd }).pipe(res);
       return;
     }
   }
   res.writeHead(200, { ...headers, 'Content-Length': st.size });
+  if (req.method === 'HEAD') { res.end(); return; }
   createReadStream(filePath).pipe(res);
 }
 

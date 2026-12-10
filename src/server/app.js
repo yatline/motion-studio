@@ -76,8 +76,12 @@ function rebuildPane() {
     lufs: m.audio?.target_lufs ?? -14,
   };
   const scene0 = m.scenes?.[0] ?? {};
-  if (scene0.engine === 'remotion-t2' || String(m.meta.title).includes('解剖')) {
-    params['explodeScale'] = 1.0;
+  if (scene0.engine === 'remotion-t2' || scene0.engine === 'sculta-cad' || String(m.meta.title).includes('解剖')) {
+    params['explodeScale'] = scene0.params?.explodeScale ?? 1.0;
+  }
+  if (scene0.engine === 'blender') {
+    params['renderEngine'] = scene0.params?.engine ?? 'BLENDER_EEVEE_NEXT';
+    params['renderSamples'] = scene0.params?.samples ?? 8;
   }
   if (scene0.engine === 'manim') {
     params['harmonics'] = (scene0.params?.amplitudes?.length ?? 5);
@@ -151,6 +155,18 @@ function rebuildPane() {
       syncManifestToJson();
     });
   }
+  if ('renderEngine' in params) {
+    pane.addBinding(params, 'renderEngine', { label: '渲染引擎', options: { EEVEE: 'BLENDER_EEVEE_NEXT', Cycles: 'CYCLES' } }).on('change', (ev) => {
+      const sc = m.scenes?.[0];
+      if (sc) { sc.params = sc.params ?? {}; sc.params.engine = ev.value; }
+      syncManifestToJson();
+    });
+    pane.addBinding(params, 'renderSamples', { label: '采样数', min: 1, max: 16, step: 1 }).on('change', (ev) => {
+      const sc = m.scenes?.[0];
+      if (sc) { sc.params = sc.params ?? {}; sc.params.samples = Math.round(ev.value); }
+      syncManifestToJson();
+    });
+  }
   if ('seed' in params) {
     pane.addBinding(params, 'seed', { label: '随机种子',  min: 1, max: 99, step: 1 }).on('change', (ev) => {
       const sc = m.scenes?.[0];
@@ -180,18 +196,9 @@ function scaleScenes(m, targetTotal) {
   for (const sc of scenes) sc.duration_s = Math.max(0.5, Math.round(sc.duration_s * factor * 100) / 100);
 }
 
-const TEMPLATE_EVIDENCE = {
-  T1: 'T1_kinetic_typo', T2: 'T2_product_anatomy', T3: 'T3_3d_physics_fx', T4: 'T4_manim_math',
-  T5: 'T5_svg_hairline', T6: 'T6_talking_head_captions', T7: 'T7_reference_forensics', T8: 'T8_gsap_lottie', T9: 'T9_sculta_cad', T10: 'T10_blender_native',
-};
-const TEMPLATE_POSTER_FILE = {
-  T1: 'frame_03_t3.75s.png', T3: 'frame_03_t3.16s.png', T4: 'frame_03_t3.16s.png',
-  T5: 'frame_03_t3.16s.png', T6: 'frame_03_t5.00s.png', T7: 'frame_03_t3.75s.png', T8: 'frame_03_t3.16s.png', T9: 'frame_03_t3.75s.png', T10: 'frame_03_t3.16s.png',
-};
 function posterForTemplate(template) {
-  const dir = TEMPLATE_EVIDENCE[template];
-  const file = TEMPLATE_POSTER_FILE[template];
-  return dir && file ? `/evidence/${dir}/${file}` : null;
+  const item = (state.gallery ?? []).find((g) => g.template === template);
+  return item?.posterUrl ?? null;
 }
 
 async function loadGallery() {
@@ -280,6 +287,7 @@ async function startRender() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ manifest, template: state.template ?? manifest.scenes?.[0]?.engine }),
   });
+  state.pendingJobId = res.job.id;
   $('routeReason').textContent = `已提交渲染任务 ${res.job.id}（串行队列）…`;
   startPolling();
   await refreshJobs(res.job.id);
@@ -310,14 +318,19 @@ async function refreshJobs(focusId) {
     }
     let logsHtml = '';
     if (job.logsTail?.length) {
-      logsHtml = `<div class="logs">${job.logsTail.map((l) => l.replace(/</g, '&lt;')).join('\n')}</div>`;
+      const cleaned = job.logsTail
+        .map((l) => l.replace(/[{}"]/g, ' ').replace(/\s+/g, ' ').trim())
+        .filter((l) => l && !/^(mean|detail|pass|name)\b/.test(l) && l.length > 2)
+        .slice(-18);
+      logsHtml = `<div class="logs">${cleaned.map((l) => l.replace(/</g, '&lt;')).join('\n')}</div>`;
     }
     card.innerHTML = `
       <div class="job-head"><strong>${job.id} · ${job.template}</strong><span class="badge ${badgeCls}">${badgeText}</span></div>
       <div class="hint" style="margin-top:6px">${escapeHtml(job.title)} · 渲染 ${elapsed}${job.queuePosition ? ` · 队列第 ${job.queuePosition} 位` : ''}</div>
       ${checksHtml}${framesHtml}${logsHtml}`;
     host.appendChild(card);
-    const shouldLoad = focusId ? job.id === focusId : (job.status === 'done' && job.outputUrl && !$('previewVideo').currentSrc);
+    const shouldLoad = state.pendingJobId && job.id === state.pendingJobId
+      && (job.status === 'done' || job.status === 'done-with-issues') && job.outputUrl;
     if (shouldLoad) {
       const video = $('previewVideo');
       if (video.dataset.job !== job.id) {
@@ -327,6 +340,7 @@ async function refreshJobs(focusId) {
         video.src = `${job.outputUrl}?t=${Date.now()}`;
         video.load();
         $('previewTitle').textContent = `${job.template} · ${job.id}`;
+        state.pendingJobId = null;
       }
     }
   }
@@ -370,6 +384,26 @@ async function doForensics() {
     $('forensicsHint').textContent = `取证完成：${r.media.width}x${r.media.height} · ${r.media.duration_s}s · BPM ${r.audio?.bpm ?? '—'} · ${r.shots?.length ?? 0} 个镜头 → 已写入 ${res.pack}`;
     $('promptInput').value = '复刻参考视频';
     await doRoute();
+    // 回填真实取证结果到刚路由出的 T7 manifest（不再空壳 shots）
+    try {
+      const m = state.manifest;
+      const sc = m?.scenes?.[0];
+      if (sc && r) {
+        sc.content = sc.content ?? {};
+        sc.content.shots = (r.shots ?? []).map((sh) => ({
+          shot: sh.shot, start_s: sh.start_s, end_s: sh.end_s, tier: sh.tier,
+          motion_strength: sh.motion_strength, gridImage: sh.grid_frame ? `reference_pack/${sh.grid_frame}` : '',
+        }));
+        sc.content.beat_times = r.audio?.beat_times ?? [];
+        sc.content.accent_times = r.audio?.accent_times ?? [];
+        sc.content.bpm = r.audio?.bpm ?? null;
+        sc.content.mediaLine = r.media ? `${r.media.width}x${r.media.height} · ${r.media.fps}fps · ${r.media.duration_s}s · ${r.media.video_codec}` : '';
+        sc.content.cutLine = `切镜点 ${(r.cuts_s ?? []).map((c) => `${Number(c).toFixed(1)}s`).join(', ') || '—'}`;
+        if (m.audio) { m.audio.bpm = r.audio?.bpm ?? m.audio.bpm; m.audio.beat_times = sc.content.beat_times; }
+        syncManifestToJson();
+        renderSceneList();
+      }
+    } catch { /* 回填失败不阻断取证提示 */ }
   } catch (err) {
     $('forensicsHint').textContent = `取证失败：${err.message}`;
   }
@@ -415,8 +449,13 @@ async function init() {
     $('forensicsFileName').textContent = fileInput.files?.[0]?.name ?? '未选择文件';
   });
   $('svcText').textContent = window.location.host;
-  const initialPoster = posterForTemplate('T1');
-  if (initialPoster) $('previewVideo')?.setAttribute('poster', initialPoster);
+  const t1 = (state.gallery ?? []).find((g) => g.template === 'T1');
+  if (t1?.exists) {
+    const v0 = $('previewVideo');
+    if (t1.posterUrl) v0.setAttribute('poster', t1.posterUrl);
+    v0.src = t1.url;
+    v0.load();
+  }
   const previewVideo = $('previewVideo');
   const seekToClimax = () => {
     if (previewVideo.paused && previewVideo.currentTime < 0.05 && Number.isFinite(previewVideo.duration) && previewVideo.duration > 0) {

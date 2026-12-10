@@ -193,13 +193,13 @@ def main():
     else:
         # EEVEE：taa 16 采样（探针实测单帧 ~0.4s 量级，150 帧远低于 90s 红线）
         try:
-            scene.eevee.taa_render_samples = max(4, args.samples)
+            scene.eevee.taa_render_samples = max(1, args.samples)
             try:
                 scene.eevee.use_raytracing = False
             except Exception:
                 pass
             scene.eevee.use_shadows = True
-            scene.eevee.use_gtao = True
+            scene.eevee.use_gtao = False
         except Exception:
             pass
         scene.render.threads_mode = "AUTO"

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-10T09:22:07.742Z",
+  "generated_at": "2026-12-10T12:05:43.147Z",
   "base": "http://127.0.0.1:7789",
-  "passed": 41,
-  "total": 41,
+  "passed": 46,
+  "total": 46,
   "results": [
     {
       "name": "server-up",
@@ -70,9 +70,14 @@
       "detail": "[\"has_video_stream\",\"width\",\"height\",\"fps_positive\",\"duration\",\"has_audio_stream\",\"full_decode\",\"loudness_parsed\",\"loudness_not_silent\",\"frames_extracted\",\"frames_not_blank\",\"frames_have_motion\"]"
     },
     {
+      "name": "poster-match:ui_1440x900.png",
+      "pass": true,
+      "detail": "/evidence/T6_talking_head_captions/frame_03_t5.00s.png"
+    },
+    {
       "name": "screenshot:ui_1440x900.png",
       "pass": true,
-      "detail": "size=227336"
+      "detail": "size=224682"
     },
     {
       "name": "tweakpane-mounted:ui_1440x900.png",
@@ -85,9 +90,19 @@
       "detail": ""
     },
     {
+      "name": "upload-label-not-vertical",
+      "pass": true,
+      "detail": "height=39"
+    },
+    {
+      "name": "poster-match:ui_1080x760.png",
+      "pass": true,
+      "detail": "/evidence/T6_talking_head_captions/frame_03_t5.00s.png"
+    },
+    {
       "name": "screenshot:ui_1080x760.png",
       "pass": true,
-      "detail": "size=156443"
+      "detail": "size=160569"
     },
     {
       "name": "tweakpane-mounted:ui_1080x760.png",
@@ -98,6 +113,11 @@
       "name": "no-js-error:ui_1080x760.png",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "head-no-body",
+      "pass": true,
+      "detail": "status=200 len=510063"
     },
     {
       "name": "range-206",
@@ -208,6 +228,11 @@
       "name": "vendor-tweakpane",
       "pass": true,
       "detail": "status=200"
+    },
+    {
+      "name": "t9-web-compile-path",
+      "pass": true,
+      "detail": "/home/ytl/Projects/_worktrees/motion-studio-dev/samples/sculta/t9_assembly.sculta"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T09:17:27.045Z",
+  "generated_at": "2026-12-10T12:03:53.355Z",
   "root": "/home/ytl/Projects/_worktrees/motion-studio-dev",
   "gallery": [
     {
@@ -32,7 +32,7 @@
         "mean_volume_db": -16.5,
         "max_volume_db": -1.3
       },
-      "max_adjacent_frame_diff": 11.885,
+      "max_adjacent_frame_diff": 12.042,
       "checks_passed": 12,
       "checks_total": 12
     },
@@ -117,7 +117,7 @@
         "mean_volume_db": -16.5,
         "max_volume_db": -1.5
       },
-      "max_adjacent_frame_diff": 11.337,
+      "max_adjacent_frame_diff": 11.453,
       "checks_passed": 12,
       "checks_total": 12
     },
@@ -168,7 +168,7 @@
         "mean_volume_db": -16.5,
         "max_volume_db": -1.4
       },
-      "max_adjacent_frame_diff": 16.84,
+      "max_adjacent_frame_diff": 16.82,
       "checks_passed": 12,
       "checks_total": 12
     }
@@ -176,20 +176,20 @@
   "suites": {
     "timeline": {
       "exit": 0,
-      "ms": 98,
+      "ms": 92,
       "tail": "  ] | } | timeline self-test PASS"
     },
     "blender-gate": {
       "exit": 0,
-      "ms": 81720,
-      "tail": "[Tab 3, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. | [Tab 0, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. | [Tab 1, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      "ms": 79631,
+      "tail": "[Tab 2, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. | [Tab 3, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. | [Tab 0, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
     },
     "workbench-ui": {
       "exit": 0,
-      "ms": 23412,
-      "tail": "PASS vendor-tweakpane :: status=200 |  | [verify-workbench] 41/41 passed"
+      "ms": 20830,
+      "tail": "PASS t9-web-compile-path :: /home/ytl/Projects/_worktrees/motion-studio-dev/samples/sculta/t9_assembly.sculta |  | [verify-workbench] 46/46 passed"
     }
   },
   "all_pass": true,
-  "elapsed_s": 115
+  "elapsed_s": 110.6
 }

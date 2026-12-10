@@ -224,7 +224,7 @@ export const T2Scene = (props) => {
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: 'absolute', inset: 0 }}>
           {anchors.map((a) => {
             const box = labelBoxes[a.part.id];
-            const dirSign = a.part.side === 'left' ? 1 : -1;
+            const dirSign = a.part.side === 'left' ? -1 : 1; // WP13: 向外展开指向各自标签（原符号写反导致向内穿插）
             const stubX = a.x + dirSign * 46;
             const edgeX = a.part.side === 'left' ? box.x + 196 : box.x - 196;
             const midX = stubX + dirSign * Math.max(18, Math.abs(edgeX - stubX) * 0.45);

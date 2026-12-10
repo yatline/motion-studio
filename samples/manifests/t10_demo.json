@@ -41,7 +41,7 @@
       "params": {
         "glb": "../sculta/t9_assembly.glb",
         "engine": "BLENDER_EEVEE_NEXT",
-        "samples": 4,
+        "samples": 2,
         "threads": 6,
         "timeout_s": 30,
         "native_timeout_s": 300,

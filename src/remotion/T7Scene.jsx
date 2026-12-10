@@ -43,7 +43,7 @@ export const T7Scene = (props) => {
   const accentPulse = lastAccent === undefined ? 0 : Math.exp(-(t - lastAccent) * 5);
   const bpmFlash = Math.max(beatPulse * 0.55, accentPulse);
 
-  const scrollY = interpolate(frame, [20, 165], [0, -70], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.4, 0, 0.2, 1) });
+  const scrollY = interpolate(frame, [20, 165], [0, -118], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.4, 0, 0.2, 1) });
 
   return (
     <AbsoluteFill style={{ backgroundColor: theme.bg, fontFamily: FONT }}>
@@ -70,7 +70,7 @@ export const T7Scene = (props) => {
 
       {/* 右侧滚动取证面板 */}
       <div style={{ position: 'absolute', left: 720, top: 150, width: 504, height: 552, backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 22, overflow: 'hidden' }}>
-        <div style={{ transform: `translateY(${scrollY}px)`, padding: '26px 28px' }}>
+        <div style={{ transform: `translateY(${scrollY}px)`, padding: '18px 24px 24px' }}>
           <div style={{ color: theme.muted, fontSize: 16, letterSpacing: '0.3em' }}>MEDIA</div>
           <div style={{ color: theme.fg, fontSize: 26, fontWeight: 700, marginTop: 8, fontFamily: 'monospace' }}>
             {props.mediaLine ?? '1280x720 · 30fps · 6.00s'}
@@ -106,7 +106,7 @@ export const T7Scene = (props) => {
           <div style={{ color: theme.muted, fontSize: 16, letterSpacing: '0.3em', marginTop: 30 }}>REPLICATION PROMPT · seg_{String(shot?.shot ?? 1).padStart(2, '0')}</div>
           <div style={{ marginTop: 12, backgroundColor: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '16px 18px' }}>
             {(props.promptByShot?.[String(shot?.shot ?? 1)] ?? promptLines).map((line, i) => (
-              <div key={i} style={{ color: theme.fg, fontSize: 19, lineHeight: 1.55, fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>{line}</div>
+              <div key={i} style={{ color: theme.fg, fontSize: 16.5, lineHeight: 1.4, fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>{line}</div>
             ))}
           </div>
           <div style={{ color: theme.muted, fontSize: 17, marginTop: 18, lineHeight: 1.6 }}>{props.footNote ?? ''}</div>

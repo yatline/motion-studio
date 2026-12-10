@@ -380,3 +380,10 @@ T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二
 - 文档一致性补修：STATE.md 历史章节中 T1–T8/八片表述已在 WP8/WP9/WP10 节增补现态说明（历史账实保留原貌，仅增补最新现态口径，不回填改写历史结论）；README 与 package.json 已于 WP10 对齐现态。
 - 接口边界复核：Range 后缀/前缀/开区间三形均 206（WP11 已补后缀形）；`/api/gallery` 十模板 posterUrl 全 200（WP10 验收脚本逐项断言）。无新增功能缺口声明；本轮仅记录巡检结论，下一轮由总监工复审后派单指引。
 
+
+### WP13 优化循环（总监工派单，2026-12-10 完成）
+- **P0 前端五修**：上传区改两行紧凑布局（label 与按钮 nowrap、文件名独行）；`state.pendingJobId` 完片切源（杜绝 null?t 把播放器锁死）；删除硬编码 Poster 表统一消费 gallery `posterUrl`（含原缺 T2、错 T4 的纠正）且首开即播 T1；T9 `explodeScale`、T10 `engine/samples` 接入 Tweakpane；`doForensics()` 回填取证结果到 T7 manifest（shots/节拍/mediaLine 不再空壳）；队列日志清洗摘要化；服务端 `serveFile` HEAD 直回头不发 body。
+- **Remotion 构建缓存**：指纹（`src/remotion/*` + `src/presets/*` + `package-lock.json` 的 SHA-256）持久化到 `outputs/cache/remotion-bundle/<hash>/`（已 gitignore，`REMOTION_NO_BUNDLE_CACHE=1` 可强制重打）；场景动态文件（sculta glb / reference_pack）写入缓存 bundle 的 `public/` 并按名可复用。实测：冷跑 T2 38.3s（bundle miss）→ 热跑 T7 19.6s（cache hit），单次出片 bundle 阶段由 ~6–10s 降至近零。
+- **T2/T7/T10 精修**：T2 引线方向符号翻正（向外展开零穿插，目检中部不再交叉）；T7 右栏字号/间距/滚动行程收紧（顶行 1280x720 与底部 Prompt 全文零裁切，顶部无残点）；T10 解除 `max(4, samples)` 钳位为 `max(1, samples)` 并关 GTAO——三组实测（taa4/gtao 开·关、taa2/关）：单帧 0.76/0.76/0.59s，taa4 关 GTAO 噪点目检与开 GTAO 无显著差异且速度持平，定版 taa2 关 GTAO（全长 86.6s，§render 82.7s，较 WP9 的 190s 降幅 54%，仍略超 90s 红线：含启动约 5s 的 SwiftShader 上限，已如实记录）。
+- **验收补强**：`verify_workbench_ui.mjs` 新增 HEAD 无 body、路由后 poster 匹配 T6、1080 上传 label 高度 ≤46、Web 路由 T9 编译闭环四条断言；全量 `verify_all_gallery` 10/10 + timeline/blender-gate(A/B/C/D)/workbench-ui 全绿（`ALL PASS=true`，110.6s）。
+

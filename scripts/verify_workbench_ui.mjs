@@ -132,6 +132,12 @@ try {
       await page.type('#promptInput', '竖屏口播卡点字幕');
       await page.click('#routeBtn');
       await page.waitForSelector('.tp-rotv', { timeout: 15000 }).catch(() => {});
+      if (shot.w <= 1080) {
+        const labelH = await page.evaluate(() => document.querySelector('.file-label')?.getBoundingClientRect().height ?? 999);
+        assert('upload-label-not-vertical', labelH <= 46, `height=${labelH}`);
+      }
+      const posterAttr = await page.evaluate(() => document.getElementById('previewVideo')?.getAttribute('poster') ?? '');
+      assert(`poster-match:${shot.name}`, /T6_talking_head_captions/.test(posterAttr), posterAttr);
       // poster 须真实呈现：等待图片解码完成（video poster 解码后首帧绘制）
       await page.waitForFunction(() => {
         const v = document.getElementById('previewVideo');
@@ -152,6 +158,10 @@ try {
     await browser.close();
   }
 
+  // HEAD 无 body
+  const headRes = await fetch(`${BASE}/gallery/T1_kinetic_typo.mp4`, { method: 'HEAD' });
+  const headLen = Number(headRes.headers.get('content-length') ?? -1);
+  assert('head-no-body', headRes.status === 200 && headLen > 0, `status=${headRes.status} len=${headLen}`);
   // Range 206 + poster 全模板可达
   const rangeRes = await fetch(`${BASE}/gallery/T1_kinetic_typo.mp4`, { headers: { Range: 'bytes=0-1023' } });
   assert('range-206', rangeRes.status === 206, `status=${rangeRes.status} range=${rangeRes.headers.get('content-range')}`);
@@ -165,6 +175,17 @@ try {
   // Tweakpane 真实挂载探针（经页面内 fetch 已间接证明 app.js 加载；此处再查 vendor 可达）
   const vendor = await fetch(`${BASE}/vendor/tweakpane/tweakpane.js`);
   assert('vendor-tweakpane', vendor.ok, `status=${vendor.status}`);
+
+  // Web 路由 T9 编译闭环（轻量）：resolveAssetPath 从 web-renders 目录可解析到真实 .sculta
+  try {
+    const { resolveAssetPath } = await import('../src/engines/blender.mjs');
+    const t9 = await apiJson('/api/route', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'CAD 布尔建模机械零件' }) });
+    const fakeManifestPath = path.join(ROOT, 'outputs/work/web-renders/test_manifest.json');
+    const resolved = resolveAssetPath(fakeManifestPath, t9.data?.manifest?.scenes?.[0]?.params?.script ?? '');
+    assert('t9-web-compile-path', t9.data?.template === 'T9' && existsSync(resolved), resolved);
+  } catch (e) {
+    assert('t9-web-compile-path', false, String(e?.message ?? e).slice(0, 200));
+  }
 
   const passed = results.filter((r) => r.pass).length;
   const report = { generated_at: new Date().toISOString(), base: BASE, passed, total: results.length, results };

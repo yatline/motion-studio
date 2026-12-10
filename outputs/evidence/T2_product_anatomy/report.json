@@ -15,7 +15,7 @@
     "channels": 2
   },
   "duration_s": 6.0,
-  "size_bytes": 1219142,
+  "size_bytes": 1180806,
   "loudness": {
     "mean_volume_db": -16.5,
     "max_volume_db": -1.3
@@ -39,16 +39,16 @@
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T2_product_anatomy/frame_03_t3.75s.png",
-      "mean": 22.16,
-      "stddev": 29.09
+      "mean": 21.87,
+      "stddev": 28.91
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T2_product_anatomy/frame_04_t5.25s.png",
-      "mean": 21.2,
-      "stddev": 29.62
+      "mean": 21.21,
+      "stddev": 29.64
     }
   ],
-  "max_adjacent_frame_diff": 11.885,
+  "max_adjacent_frame_diff": 12.042,
   "allow_static": false,
   "decode_stderr_tail": "",
   "checks": [
@@ -105,12 +105,12 @@
     {
       "name": "frames_not_blank",
       "pass": true,
-      "detail": "min_stddev=29.09 threshold=3.0 (全黑/纯色帧 stddev≈0)"
+      "detail": "min_stddev=28.91 threshold=3.0 (全黑/纯色帧 stddev≈0)"
     },
     {
       "name": "frames_have_motion",
       "pass": true,
-      "detail": "max_adjacent_diff=11.885 threshold=1.0 diffs=[8.01, 11.56, 11.89]"
+      "detail": "max_adjacent_diff=12.042 threshold=1.0 diffs=[8.01, 11.68, 12.04]"
     }
   ],
   "ok": true

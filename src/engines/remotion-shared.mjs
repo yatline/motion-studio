@@ -1,6 +1,7 @@
 // Remotion 共享渲染内核：bundle 一次（按 bundleDir 缓存于模块级），逐场景出片。
 // 系统 Chrome 优先（browserExecutable 两处都传），失败带 --no-sandbox 重试一次且不吞错。
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
@@ -11,13 +12,65 @@ const ENTRY = path.join(ROOT, 'src/remotion/index.jsx');
 const SYSTEM_CHROME = '/usr/bin/google-chrome';
 const browserExecutable = existsSync(SYSTEM_CHROME) ? SYSTEM_CHROME : undefined;
 
+// 持久化 bundle 缓存（指纹=src/remotion+src/presets+package-lock 内容哈希）。
+// 命中时直接复用 outputs/cache/remotion-bundle/<hash>/（含 public 静态文件），
+// 场景级动态文件（sculta glb / reference_pack）仍写入该缓存 bundle 的 public/（文件名已唯一）。
+const CACHE_ROOT = path.join(ROOT, 'outputs/cache/remotion-bundle');
 const bundleCache = new Map();
 
-export function ensureBundle(bundleDir) {
-  if (!bundleCache.has(bundleDir)) {
-    bundleCache.set(bundleDir, bundle({ entryPoint: ENTRY, outDir: bundleDir }));
+function listFilesRecursive(dir) {
+  const out = [];
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...listFilesRecursive(p));
+    else if (ent.isFile()) out.push(p);
   }
-  return bundleCache.get(bundleDir);
+  return out.sort();
+}
+
+export function bundleFingerprint() {
+  const hash = createHash('sha256');
+  const files = [
+    ...listFilesRecursive(path.join(ROOT, 'src/remotion')),
+    ...listFilesRecursive(path.join(ROOT, 'src/presets')),
+    path.join(ROOT, 'package-lock.json'),
+    ENTRY,
+  ];
+  for (const f of files) {
+    if (!existsSync(f)) continue;
+    hash.update(path.relative(ROOT, f));
+    hash.update(readFileSync(f));
+  }
+  return hash.digest('hex').slice(0, 16);
+}
+
+export function ensureBundle(bundleDir) {
+  if (bundleCache.has(bundleDir)) return bundleCache.get(bundleDir);
+  const noCache = process.env.REMOTION_NO_BUNDLE_CACHE === '1';
+  if (!noCache) {
+    const hash = bundleFingerprint();
+    const cachedDir = path.join(CACHE_ROOT, hash);
+    const cachedBundleJs = path.join(cachedDir, 'bundle.js');
+    if (existsSync(cachedBundleJs)) {
+      // 命中：拷到本次 bundleDir（含 public 静态文件），零 Webpack 开销
+      cpSync(cachedDir, bundleDir, { recursive: true });
+      const p = Promise.resolve(bundleDir);
+      bundleCache.set(bundleDir, p);
+      console.log(`[remotion-cache] hit ${hash} -> ${bundleDir}`);
+      return p;
+    }
+    const p = bundle({ entryPoint: ENTRY, outDir: bundleDir }).then(async (serveUrl) => {
+      mkdirSync(cachedDir, { recursive: true });
+      cpSync(bundleDir, cachedDir, { recursive: true });
+      console.log(`[remotion-cache] miss ${hash} built + cached`);
+      return serveUrl;
+    });
+    bundleCache.set(bundleDir, p);
+    return p;
+  }
+  const p = bundle({ entryPoint: ENTRY, outDir: bundleDir });
+  bundleCache.set(bundleDir, p);
+  return p;
 }
 
 export async function renderRemotionScene({ bundleDir, compositionId, props, outPath, width, height, fps, duration_s }) {
