@@ -6,11 +6,11 @@
 //       POST /api/forensics（参考视频/音频上传取证，multipart 解析见下）
 import { createServer } from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { routeIntent } from '../router/intent.mjs';
-import { assertValidManifest } from '../schema/validate.mjs';
+import { assertValidManifest, buildTimeline } from '../schema/validate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PORT = Number(process.env.PORT ?? 7788);
@@ -55,20 +55,51 @@ function readBody(req, limit = 4 * 1024 * 1024) {
   });
 }
 
-function serveFile(res, filePath, contentType) {
+function serveFile(req, res, filePath, contentType) {
   if (!existsSync(filePath)) { json(res, 404, { error: 'not found' }); return; }
   const st = statSync(filePath);
-  res.writeHead(200, {
+  const range = req.headers.range;
+  const headers = {
     'Content-Type': contentType,
-    'Content-Length': st.size,
     'Cache-Control': 'no-cache',
-  });
-  const streamResult = spawnSync('cat', [filePath]);
-  void streamResult;
-  // 用 createReadStream 流式返回（避免大文件进内存）；cat 探针仅确认可读
-  import('node:fs').then(({ createReadStream }) => {
-    createReadStream(filePath).pipe(res);
-  });
+    'Accept-Ranges': 'bytes',
+  };
+  if (range) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (m) {
+      const start = m[1] ? parseInt(m[1], 10) : 0;
+      const end = m[2] ? parseInt(m[2], 10) : st.size - 1;
+      if (start > end || start >= st.size) {
+        res.writeHead(416, { 'Content-Range': `bytes */${st.size}` });
+        res.end();
+        return;
+      }
+      const clampedEnd = Math.min(end, st.size - 1);
+      res.writeHead(206, {
+        ...headers,
+        'Content-Range': `bytes ${start}-${clampedEnd}/${st.size}`,
+        'Content-Length': clampedEnd - start + 1,
+      });
+      createReadStream(filePath, { start, end: clampedEnd }).pipe(res);
+      return;
+    }
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': st.size });
+  createReadStream(filePath).pipe(res);
+}
+
+const TEMPLATE_EVIDENCE_DIR = {
+  T1: 'T1_kinetic_typo', T2: 'T2_product_anatomy', T3: 'T3_3d_physics_fx', T4: 'T4_manim_math',
+  T5: 'T5_svg_hairline', T6: 'T6_talking_head_captions', T7: 'T7_reference_forensics', T8: 'T8_gsap_lottie',
+  T9: 'T9_sculta_cad', T10: 'T10_blender_native',
+};
+
+function posterUrlFor(template) {
+  const dir = path.join(EVIDENCE_DIR, TEMPLATE_EVIDENCE_DIR[template] ?? '');
+  if (!existsSync(dir)) return null;
+  const frames = readdirSync(dir).filter((f) => /^frame_0[34]_.*\.png$/.test(f)).sort();
+  const pick = frames.find((f) => f.startsWith('frame_03')) ?? frames[0];
+  return pick ? `/evidence/${TEMPLATE_EVIDENCE_DIR[template]}/${pick}` : null;
 }
 
 function galleryList() {
@@ -76,6 +107,7 @@ function galleryList() {
     ...g,
     exists: existsSync(path.join(GALLERY_DIR, g.file)),
     url: `/gallery/${g.file}`,
+    posterUrl: posterUrlFor(g.template),
   }));
 }
 
@@ -137,11 +169,15 @@ async function runJob(job) {
   job.phase = 'verifying';
   pushLog(job, 'auto verify_video.py …');
   const evidenceName = `web_${job.id}`;
-  const verify = await runChild(job, 'python3', [
-    'scripts/verify_video.py', outPath,
-    '--expect-audio',
-    '--evidence-dir', path.join(EVIDENCE_DIR, evidenceName),
-  ]);
+  const vw = job.manifest?.meta?.width;
+  const vh = job.manifest?.meta?.height;
+  const verifyArgs = ['scripts/verify_video.py', outPath, '--expect-audio', '--evidence-dir', path.join(EVIDENCE_DIR, evidenceName)];
+  if (vw) verifyArgs.push('--expected-width', String(vw));
+  if (vh) verifyArgs.push('--expected-height', String(vh));
+  // 总长由 cli 的 buildTimeline 决定（已扣 xfade 重叠），从 manifest 场景时长近似：优先用 job 预存的 timeline
+  const expectedDur = job.expectedDurationS ?? null;
+  if (expectedDur) verifyArgs.push('--expected-duration', String(expectedDur), '--duration-tolerance', '0.35');
+  const verify = await runChild(job, 'python3', verifyArgs);
   job.verify_ms = verify.ms;
   const reportPath = path.join(EVIDENCE_DIR, evidenceName, 'report.json');
   if (existsSync(reportPath)) {
@@ -229,12 +265,12 @@ const server = createServer(async (req, res) => {
       const file = path.join(ROOT, 'node_modules/tweakpane/dist', rel);
       const safe = path.resolve(file);
       if (!safe.startsWith(path.join(ROOT, 'node_modules/tweakpane/dist'))) { json(res, 400, { error: 'bad path' }); return; }
-      serveFile(res, safe, rel.endsWith('.js') ? 'text/javascript' : 'application/octet-stream');
+      serveFile(req, res, safe, rel.endsWith('.js') ? 'text/javascript' : 'application/octet-stream');
       return;
     }
     if (pathname.startsWith('/gallery/')) {
       const name = path.basename(decodeURIComponent(pathname.slice('/gallery/'.length)));
-      serveFile(res, path.join(GALLERY_DIR, name), 'video/mp4');
+      serveFile(req, res, path.join(GALLERY_DIR, name), 'video/mp4');
       return;
     }
     if (pathname.startsWith('/evidence/')) {
@@ -242,7 +278,7 @@ const server = createServer(async (req, res) => {
       const file = path.join(EVIDENCE_DIR, rest);
       const safe = path.resolve(file);
       if (!safe.startsWith(path.resolve(EVIDENCE_DIR))) { json(res, 400, { error: 'bad path' }); return; }
-      serveFile(res, safe, safe.endsWith('.png') ? 'image/png' : 'application/json');
+      serveFile(req, res, safe, safe.endsWith('.png') ? 'image/png' : 'application/json');
       return;
     }
     if (pathname === '/api/gallery' && req.method === 'GET') {
@@ -271,6 +307,7 @@ const server = createServer(async (req, res) => {
         created_at: new Date().toISOString(),
         logs: [],
       };
+      try { job.expectedDurationS = buildTimeline(manifest, manifest.meta?.fps ?? 30).total_s; } catch { job.expectedDurationS = null; }
       jobs.set(id, job);
       queue.push(job);
       pushLog(job, `queued template=${template}`);
@@ -297,10 +334,15 @@ const server = createServer(async (req, res) => {
       writeFileSync(dest, part.data);
       const packDir = path.join(UPLOAD_DIR, `pack_${Date.now()}`);
       const py = path.join(ROOT, '.venv/bin/python');
-      const r = spawnSync(py, [path.join(ROOT, 'scripts/forensics_video.py'), dest, '--out-dir', packDir], {
-        encoding: 'utf8',
-        timeout: 300000,
-        env: { ...process.env, PATH: `${path.join(ROOT, 'bin')}:${process.env.PATH ?? ''}` },
+      const r = await new Promise((resolve) => {
+        const child = spawn(py, [path.join(ROOT, 'scripts/forensics_video.py'), dest, '--out-dir', packDir], {
+          env: { ...process.env, PATH: `${path.join(ROOT, 'bin')}:${process.env.PATH ?? ''}` },
+        });
+        let stderr = '';
+        child.stderr?.on('data', (d) => { stderr += String(d); });
+        const timer = setTimeout(() => { child.kill('SIGKILL'); resolve({ status: -1, stderr: stderr + ' timeout' }); }, 300000);
+        child.on('error', (err) => { clearTimeout(timer); resolve({ status: -1, stderr: String(err) }); });
+        child.on('close', (code) => { clearTimeout(timer); resolve({ status: code ?? -1, stderr }); });
       });
       if (r.status !== 0) { json(res, 500, { error: 'forensics failed', tail: String(r.stderr ?? '').slice(-1000) }); return; }
       const report = JSON.parse(readFileSync(path.join(packDir, 'forensics.json'), 'utf8'));

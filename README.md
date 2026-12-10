@@ -17,7 +17,7 @@
 ./start-workbench.sh          # 默认 http://127.0.0.1:7788（PORT 环境变量可覆盖）
 ```
 
-打开浏览器后：左栏输入一句话（如「竖屏口播卡点字幕」「镜头爆炸拆解」）→ 点「智能路由」自动选模板并生成分镜；右栏 Tweakpane 拖拽微调画幅/主题/人格/BPM/文案；点「渲染出片」走串行队列，完成后自动质检并播放。左侧画廊 T1–T8 一键切换浏览；上传参考视频可走机器取证。
+打开浏览器后：左栏输入一句话（如「竖屏口播卡点字幕」「镜头爆炸拆解」）→ 点「智能路由」自动选模板并生成分镜；右栏 Tweakpane 拖拽微调画幅/主题/人格/BPM/文案；点「渲染出片」走串行队列，完成后自动质检并播放。左侧画廊 T1–T10 一键切换浏览；上传参考视频可走机器取证。
 
 > 端口纪律：工作台只用 **7788**，不碰 8931（照片工作台）、5199（OpenChatCut）、6767（Paseo）、8787。服务是 Node 原生 http 零框架，冷启 <1s。
 
@@ -52,9 +52,9 @@ bash scripts/setup_python.sh
 | T5 SVG 单线 | 图形意图 → 等距线条描绘+镜头巡演（5s） | SVG strokeDash | `t5_demo.json` |
 | T6 口播字幕 | 人声 → 竖屏逐词卡拉OK字幕（8s） | Remotion + WhisperX | `t6_demo.json` |
 | T7 参考取证 | 参考 MP4 → 取证面板+分段提示词包（6s） | Remotion + librosa | `t7_demo.json` |
+| T8 网页动效 | 动效描述 → 时间轴卡片+Lottie（5s） | GSAP + Lottie | `t8_demo.json` |
 | T9 Sculta CAD | .sculta/机械零件描述 → 布尔倒角建模爆炸拆解（6s） | Sculta + Three.js | `t9_demo.json` |
 | T10 Blender 原生 | Sculta GLB → 摄影棚 PBR 光影渲染（5s） | Blender 4.2 LTS（EEVEE） | `t10_demo.json` |
-| T8 网页动效 | 动效描述 → 时间轴卡片+Lottie（5s） | GSAP + Lottie | `t8_demo.json` |
 
 * T3 后期用 three addons 同名管线；quarks 批渲染在当前时序下不可见，场景内用同种子解析火花层保证可见（见 `docs/STATE.md`）。
 

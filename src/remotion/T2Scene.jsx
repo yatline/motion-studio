@@ -113,7 +113,7 @@ function PartMesh({ part, theme }) {
           <circleGeometry args={[r * 0.94, 48]} />
           <meshStandardMaterial color="#0d1626" metalness={0.2} roughness={0.18} />
         </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.42]} position={[0, 0, 0.02]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.55, 1]} position={[0, 0, -len * 0.18]}>
           <sphereGeometry args={[r, 48, 24, 0, Math.PI * 2, 0, 1.15]} />
           <meshPhysicalMaterial color={tint} metalness={0} roughness={0.06} transparent opacity={0.42} clearcoat={1} envMapIntensity={2.2} clearcoatRoughness={0.08} side={THREE.DoubleSide} />
         </mesh>
@@ -139,14 +139,15 @@ function PartMesh({ part, theme }) {
   );
 }
 
-function LensScene({ frame, theme }) {
-  const f = explodeFactorAt(frame);
+function LensScene({ frame, theme, explodeScale = 1 }) {
+  const f = Math.min(1.4, explodeFactorAt(frame) * (explodeScale ?? 1));
   const { pos } = cameraAt(frame, f);
   const gl = useThree((st) => st.gl);
   const scene = useThree((st) => st.scene);
   useMemo(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
     if ('environmentIntensity' in scene) scene.environmentIntensity = 1.15;
     return null;
   }, [gl, scene]);
@@ -216,17 +217,20 @@ export const T2Scene = (props) => {
   return (
     <AbsoluteFill style={{ backgroundColor: theme.bg, fontFamily: '"Noto Sans CJK SC","Noto Sans SC",sans-serif' }}>
       <ThreeCanvas width={width} height={height} frame={frame}>
-        <LensScene frame={frame} theme={theme} />
+        <LensScene frame={frame} theme={theme} explodeScale={props.explodeScale ?? 1} />
       </ThreeCanvas>
       {/* 引线 + 标签覆盖层 */}
       {labelP > 0.01 ? (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: 'absolute', inset: 0 }}>
           {anchors.map((a) => {
             const box = labelBoxes[a.part.id];
+            const dirSign = a.part.side === 'left' ? 1 : -1;
+            const stubX = a.x + dirSign * 46;
             const edgeX = a.part.side === 'left' ? box.x + 196 : box.x - 196;
+            const midX = stubX + dirSign * Math.max(18, Math.abs(edgeX - stubX) * 0.45);
             return (
               <g key={a.part.id} opacity={labelP}>
-                <polyline points={`${a.x},${a.y} ${edgeX},${a.y} ${edgeX},${box.y}`} fill="none" stroke={theme.muted} strokeWidth={1.6} opacity={0.75} />
+                <polyline points={`${a.x},${a.y} ${stubX},${a.y} ${midX},${box.y} ${edgeX},${box.y}`} fill="none" stroke={theme.muted} strokeWidth={1.6} opacity={0.75} />
                 <circle cx={a.x} cy={a.y} r={4.5} fill={theme.accent2} />
               </g>
             );

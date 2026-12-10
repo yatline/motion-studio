@@ -43,7 +43,7 @@ export const T7Scene = (props) => {
   const accentPulse = lastAccent === undefined ? 0 : Math.exp(-(t - lastAccent) * 5);
   const bpmFlash = Math.max(beatPulse * 0.55, accentPulse);
 
-  const scrollY = interpolate(frame, [20, 165], [0, -95], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.4, 0, 0.2, 1) });
+  const scrollY = interpolate(frame, [20, 165], [0, -70], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.4, 0, 0.2, 1) });
 
   return (
     <AbsoluteFill style={{ backgroundColor: theme.bg, fontFamily: FONT }}>
@@ -65,7 +65,7 @@ export const T7Scene = (props) => {
         </div>
       </div>
       <div style={{ position: 'absolute', left: 56, top: 526, width: 640, color: theme.muted, fontSize: 20, lineHeight: 1.5 }}>
-        左：原片关键帧同步播放（10% 坐标网格 HUD 供读坐标）；右：取证数据滚动面板。
+        左为原片帧（10%网格），右为取证面板。
       </div>
 
       {/* 右侧滚动取证面板 */}
@@ -113,7 +113,7 @@ export const T7Scene = (props) => {
         </div>
       </div>
 
-      <div style={{ position: 'absolute', left: 56, bottom: 34, color: theme.muted, fontSize: 18, opacity: 0.85 }}>
+      <div style={{ position: 'absolute', left: 56, bottom: 34, width: 640, color: theme.muted, fontSize: 17, opacity: 0.85, paddingRight: 12 }}>
         机器取证 → manifest → 分段提示词包（无生成账号时以提示词包交付，不冒充已生成）
       </div>
       <span style={{ display: 'none' }}>{`${width}x${height}`}</span>

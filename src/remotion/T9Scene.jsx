@@ -26,7 +26,7 @@ function yawAt(frame, f) {
   return intro + drift * f + settle * (1 - f);
 }
 
-function CadAssembly({ frame, glbFile, theme, explodeCfg }) {
+function CadAssembly({ frame, glbFile, theme, explodeCfg, explodeScale = 1 }) {
   const [model, setModel] = useState(null);
   const [handle] = useState(() => delayRender(`load-${glbFile}`));
 
@@ -105,30 +105,6 @@ function CadAssembly({ frame, glbFile, theme, explodeCfg }) {
     });
   }, [model]);
 
-  // 爆炸方向：按节点世界中心投影到主轴（取包围盒最长轴方向的符号分量）
-  // 爆炸按组：偏移取加载时捕获的组中心高度相对中点（节点 geometry 自带偏移，mesh.position 恒 0，
-  // 故位移必须写在分组根节点上，而非 mesh 本身）
-  const groupOffsets = useMemo(() => {
-    const map = new Map();
-    if (!model?.groupCenters) return map;
-    for (const [uuid, g] of model.groupCenters) {
-      const dy = THREE.MathUtils.clamp((g.center.y - (model.groupMidY ?? 0)) * 1.35, -1.15, 1.15);
-      const dx = THREE.MathUtils.clamp((g.center.x) * 2, -0.3, 0.3);
-      map.set(uuid, { dx, dy, name: g.name });
-    }
-    return map;
-  }, [model]);
-
-  const exploded = useMemo(() => {
-    if (!model || !nodes.length) return [];
-    const topOf = (o) => { let cur = o; while (cur.parent && cur.parent !== model.wrapper && cur.parent.parent !== null) cur = cur.parent; return cur; };
-    return nodes.map((n) => {
-      const g = groupOffsets.get(topOf(n).uuid);
-      if (!g) return new THREE.Vector3();
-      return new THREE.Vector3((g.dx ?? 0) * f, (g.dy ?? 0) * f * 1.4, 0);
-    });
-  }, [model, nodes, groupOffsets, f]);
-
   const yaw = yawAt(frame, f);
   const radius = 8.6 - f * 0.3 - interpolate(frame, [0, 40], [0, 0.4], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const pitch = 0.42 + Math.sin(frame * 0.01) * 0.03;
@@ -147,7 +123,7 @@ function CadAssembly({ frame, glbFile, theme, explodeCfg }) {
       {parts.length ? (
         <group scale={model.scale ?? 1} position={parts[0]?.centerOffset ? [parts[0].centerOffset.x, parts[0].centerOffset.y, parts[0].centerOffset.z] : [0, 0, 0]}>
           {parts.map((part) => (
-            <group key={part.key} position={[part.dx * f, part.dy * f * 1.4, 0]}>
+            <group key={part.key} position={[part.dx * f * explodeScale, part.dy * f * 1.4 * explodeScale, 0]}>
               <primitive object={part.object} />
             </group>
           ))}
@@ -197,7 +173,7 @@ export const T9Scene = (props) => {
   return (
     <AbsoluteFill style={{ backgroundColor: theme.bg, fontFamily: '"Noto Sans CJK SC","Noto Sans SC",sans-serif' }}>
       <ThreeCanvas width={width} height={height} frame={frame}>
-        <CadAssembly frame={frame} glbFile={props.glbFile} theme={theme} explodeCfg={explodeCfg} />
+        <CadAssembly frame={frame} glbFile={props.glbFile} theme={theme} explodeCfg={explodeCfg} explodeScale={props.explodeScale ?? 1} />
       </ThreeCanvas>
       <div style={{ position: 'absolute', top: 42, left: 60, opacity: titleP }}>
         <div style={{ color: theme.accent, fontSize: 19, letterSpacing: '0.38em', fontWeight: 700 }}>SCULTA CAD · PARAMETRIC</div>

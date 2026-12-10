@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-10T06:34:11.678Z",
+  "generated_at": "2026-12-10T09:19:21.271Z",
   "base": "http://127.0.0.1:7789",
-  "passed": 20,
-  "total": 20,
+  "passed": 41,
+  "total": 41,
   "results": [
     {
       "name": "server-up",
@@ -62,17 +62,17 @@
     {
       "name": "render-done",
       "pass": true,
-      "detail": "status=done ok=true checks=9/9"
+      "detail": "status=done ok=true checks=12/12"
     },
     {
       "name": "render-checks-all",
       "pass": true,
-      "detail": "[\"has_video_stream\",\"fps_positive\",\"has_audio_stream\",\"full_decode\",\"loudness_parsed\",\"loudness_not_silent\",\"frames_extracted\",\"frames_not_blank\",\"frames_have_motion\"]"
+      "detail": "[\"has_video_stream\",\"width\",\"height\",\"fps_positive\",\"duration\",\"has_audio_stream\",\"full_decode\",\"loudness_parsed\",\"loudness_not_silent\",\"frames_extracted\",\"frames_not_blank\",\"frames_have_motion\"]"
     },
     {
       "name": "screenshot:ui_1440x900.png",
       "pass": true,
-      "detail": "size=256342"
+      "detail": "size=225386"
     },
     {
       "name": "tweakpane-mounted:ui_1440x900.png",
@@ -87,7 +87,7 @@
     {
       "name": "screenshot:ui_1080x760.png",
       "pass": true,
-      "detail": "size=181503"
+      "detail": "size=156128"
     },
     {
       "name": "tweakpane-mounted:ui_1080x760.png",
@@ -98,6 +98,111 @@
       "name": "no-js-error:ui_1080x760.png",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "range-206",
+      "pass": true,
+      "detail": "status=206 range=bytes 0-1023/510063"
+    },
+    {
+      "name": "poster:T1",
+      "pass": true,
+      "detail": "/evidence/T1_kinetic_typo/frame_03_t3.75s.png"
+    },
+    {
+      "name": "poster-http:T1",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T2",
+      "pass": true,
+      "detail": "/evidence/T2_product_anatomy/frame_03_t3.75s.png"
+    },
+    {
+      "name": "poster-http:T2",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T3",
+      "pass": true,
+      "detail": "/evidence/T3_3d_physics_fx/frame_03_t3.16s.png"
+    },
+    {
+      "name": "poster-http:T3",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T4",
+      "pass": true,
+      "detail": "/evidence/T4_manim_math/frame_03_t3.75s.png"
+    },
+    {
+      "name": "poster-http:T4",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T5",
+      "pass": true,
+      "detail": "/evidence/T5_svg_hairline/frame_03_t3.16s.png"
+    },
+    {
+      "name": "poster-http:T5",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T6",
+      "pass": true,
+      "detail": "/evidence/T6_talking_head_captions/frame_03_t5.00s.png"
+    },
+    {
+      "name": "poster-http:T6",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T7",
+      "pass": true,
+      "detail": "/evidence/T7_reference_forensics/frame_03_t3.75s.png"
+    },
+    {
+      "name": "poster-http:T7",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T8",
+      "pass": true,
+      "detail": "/evidence/T8_gsap_lottie/frame_03_t3.16s.png"
+    },
+    {
+      "name": "poster-http:T8",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T9",
+      "pass": true,
+      "detail": "/evidence/T9_sculta_cad/frame_03_t3.75s.png"
+    },
+    {
+      "name": "poster-http:T9",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "poster:T10",
+      "pass": true,
+      "detail": "/evidence/T10_blender_native/frame_03_t3.16s.png"
+    },
+    {
+      "name": "poster-http:T10",
+      "pass": true,
+      "detail": "status=200"
     },
     {
       "name": "vendor-tweakpane",

@@ -20,18 +20,19 @@ from manim import *
 PARAMS = ${JSON.stringify(params)}
 DURATION = ${durationS}
 
-config.pixel_width = 1280
-config.pixel_height = 720
-config.frame_rate = 30
+config.pixel_width = int(PARAMS.get("_width", 1280))
+config.pixel_height = int(PARAMS.get("_height", 720))
+config.frame_rate = int(PARAMS.get("_fps", 30))
 
-ACCENT = ManimColor.from_hex("#5B8CFF")
-ACCENT2 = ManimColor.from_hex("#F0B24A")
-INK = ManimColor.from_hex("#F2F4F8")
-MUTED = ManimColor.from_hex("#9AA3B2")
+_theme = PARAMS.get("theme", {})
+ACCENT = ManimColor.from_hex(_theme.get("accent", "#5B8CFF"))
+ACCENT2 = ManimColor.from_hex(_theme.get("accent2", "#F0B24A"))
+INK = ManimColor.from_hex(_theme.get("fg", "#F2F4F8"))
+MUTED = ManimColor.from_hex(_theme.get("muted", "#9AA3B2"))
 
 class GeneratedFourier(Scene):
     def construct(self):
-        self.camera.background_color = ManimColor.from_hex("#0B0E14")
+        self.camera.background_color = ManimColor.from_hex(_theme.get("bg", "#0B0E14"))
         amps = PARAMS.get("amplitudes", [1.9, 0.65, 0.32, 0.17, 0.09])
         freqs = PARAMS.get("frequencies", [1, 2, 3, 4, 5])
 
@@ -40,7 +41,7 @@ class GeneratedFourier(Scene):
         formula = Text(PARAMS.get("formula", "Σ 圆周转动之和 → 任意形状"), font_size=24, color=ACCENT2).to_corner(UR, buff=0.55)
 
         def epicycle_state(phase):
-            centers = [np.array([-1.6, 0.75, 0])]
+            centers = [np.array([-1.15, 0.35, 0])]  # 右移下移避开左上角副标题
             vecs = []
             cur = centers[0].copy()
             for amp, f in zip(amps, freqs):
@@ -106,7 +107,7 @@ export async function renderManimScene(ctx) {
   const kind = params.kind ?? 'fourier';
   if (kind !== 'fourier') throw new Error(`manim 引擎当前仅支持 kind=fourier，收到: ${kind}`);
   const className = classNameFor(scene, 0);
-  let py = fourierScenePy({ ...params, theme: manifest.meta.theme ?? {} }, scene.duration_s);
+  let py = fourierScenePy({ ...params, _width: ctx.width ?? manifest.meta.width ?? 1280, _height: ctx.height ?? manifest.meta.height ?? 720, _fps: ctx.fps ?? manifest.meta.fps ?? 30, theme: manifest.meta.theme ?? {} }, scene.duration_s);
   py = py.replace('class GeneratedFourier(Scene):', `class ${className}(Scene):`);
   const sceneFile = path.join(srcDir, `${className}.py`);
   writeFileSync(sceneFile, py, 'utf8');

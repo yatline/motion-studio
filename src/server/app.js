@@ -116,7 +116,8 @@ function rebuildPane() {
   pane.addBinding(params, 'beatShiftMs', { label: '节拍偏移ms',  min: -300, max: 300, step: 5 }).on('change', (ev) => {
     const shift = ev.value / 1000;
     if (!m.audio) m.audio = {};
-    const base = m.audio.beat_times ?? [];
+    if (!m.audio._baseBeatTimes) m.audio._baseBeatTimes = [...(m.audio.beat_times ?? [])];
+    const base = m.audio._baseBeatTimes;
     if (base.length) {
       m.audio.beat_times = base.map((b) => Math.max(0, +(b + shift).toFixed(3)));
     }
@@ -247,6 +248,15 @@ async function doRoute() {
   state.manifest = routed.manifest;
   state.template = routed.template;
   $('routeReason').textContent = `路由到 ${routed.template} · ${routed.engine}（置信 ${(routed.confidence * 100).toFixed(0)}%）：${routed.reason}`;
+  const galItem = (state.gallery ?? []).find((g) => g.template === routed.template);
+  if (galItem?.exists) {
+    const video = $('previewVideo');
+    const poster = galItem.posterUrl ?? posterForTemplate(routed.template);
+    if (poster) video.setAttribute('poster', poster);
+    video.src = galItem.url;
+    video.load();
+    video.dataset.job = '';
+  }
   $('renderBtn').disabled = false;
   syncManifestToJson();
   renderSceneList();
@@ -307,7 +317,8 @@ async function refreshJobs(focusId) {
       <div class="hint" style="margin-top:6px">${escapeHtml(job.title)} · 渲染 ${elapsed}${job.queuePosition ? ` · 队列第 ${job.queuePosition} 位` : ''}</div>
       ${checksHtml}${framesHtml}${logsHtml}`;
     host.appendChild(card);
-    if (focusId && job.id === focusId) {
+    const shouldLoad = focusId ? job.id === focusId : (job.status === 'done' && job.outputUrl && !$('previewVideo').currentSrc);
+    if (shouldLoad) {
       const video = $('previewVideo');
       if (video.dataset.job !== job.id) {
         video.dataset.job = job.id;
@@ -403,6 +414,7 @@ async function init() {
   fileInput?.addEventListener('change', () => {
     $('forensicsFileName').textContent = fileInput.files?.[0]?.name ?? '未选择文件';
   });
+  $('svcText').textContent = window.location.host;
   const initialPoster = posterForTemplate('T1');
   if (initialPoster) $('previewVideo')?.setAttribute('poster', initialPoster);
   const previewVideo = $('previewVideo');

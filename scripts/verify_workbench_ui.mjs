@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = Number(process.env.PORT ?? 7789);
+const PORT = Number(process.env.PORT ?? 7789); // 临时测试端口，避开生产 7788
 const BASE = `http://127.0.0.1:${PORT}`;
 const EVIDENCE = path.join(ROOT, 'outputs/evidence/WP6_workbench_ui');
 mkdirSync(EVIDENCE, { recursive: true });
@@ -107,7 +107,7 @@ try {
     await new Promise((res) => setTimeout(res, 2500));
   }
   assert('render-done', finalJob?.status === 'done' && finalJob?.ok === true, `status=${finalJob?.status} ok=${finalJob?.ok} checks=${finalJob?.checks?.filter((c) => c.pass).length}/${finalJob?.checks?.length}`);
-  assert('render-checks-all', !!finalJob?.checks?.length && finalJob.checks.every((c) => c.pass), JSON.stringify(finalJob?.checks?.map((c) => c.name)));
+  assert('render-checks-all', (finalJob?.checks?.length ?? 0) === 12 && finalJob.checks.every((c) => c.pass), JSON.stringify(finalJob?.checks?.map((c) => c.name)));
 
   // 4) 无头 Chrome（puppeteer-core 驱动系统 Chrome）：真实交互（填意图→点路由→等 Tweakpane）+ 双尺寸截图
   const puppeteer = (await import('puppeteer-core')).default;
@@ -152,6 +152,16 @@ try {
     await browser.close();
   }
 
+  // Range 206 + poster 全模板可达
+  const rangeRes = await fetch(`${BASE}/gallery/T1_kinetic_typo.mp4`, { headers: { Range: 'bytes=0-1023' } });
+  assert('range-206', rangeRes.status === 206, `status=${rangeRes.status} range=${rangeRes.headers.get('content-range')}`);
+  for (const t of gal.data.templates ?? []) {
+    assert(`poster:${t.template}`, !!t.posterUrl, t.posterUrl ?? 'missing');
+    if (t.posterUrl) {
+      const pr = await fetch(`${BASE}${t.posterUrl}`);
+      assert(`poster-http:${t.template}`, pr.status === 200, `status=${pr.status}`);
+    }
+  }
   // Tweakpane 真实挂载探针（经页面内 fetch 已间接证明 app.js 加载；此处再查 vendor 可达）
   const vendor = await fetch(`${BASE}/vendor/tweakpane/tweakpane.js`);
   assert('vendor-tweakpane', vendor.ok, `status=${vendor.status}`);

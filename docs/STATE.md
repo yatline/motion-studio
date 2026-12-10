@@ -34,7 +34,7 @@
 | 04 | hairline (lucasmarkes/hairline) | T5 SVG 等距单线图形技法（tour 巡演/单参数三档） | MIT | 技法吸收 | 浅克隆 12M，读 hairline-create SKILL.md；WP3 以 stroke 描绘动画复刻技法，不搬其 kernel |
 | 05 | anatomy (wheresryan22/anatomy) | T2 等距机械剖面技法（零件清单/深度序/几何审计） | MIT | 技法吸收 | 浅克隆 40M，读 SKILL.md 主干；WP3 按其零件数据结构自写子集 |
 | 06 | anatomy-reveal-skill (annnguyentt) | T2 产品拆解成片流程（spec→建模→镜头节拍→爆炸合拢） | MIT | 技法吸收 | 浅克隆 5.8M（含 demo mp4），读 SKILL.md；其管线依赖 Chrome（在位）+ ImageMagick `magick`（**缺失**），WP3 前需定替代编码步 |
-| 07 | Blender (blender/blender) | 可选重型 3D（硬表面/骨骼动画），WP5 门控 | GPL-3.0（COPYING 文件） | 受阻需系统包 | 本机无 blender 二进制；apt 候选 3.0.1 需 sudo（不用）；官方用户级 tarball 可达（4.5.3，377MB，HEAD 200 实测），WP5 如需在工作树内解压使用 |
+| 07 | Blender (blender/blender) | 重型 3D 硬表面渲染（T10 原生） | GPL-3.0（COPYING 文件） | 已验证 | 用户级 4.2.3 LTS 部署于 `~/.local/opt/blender` 无需 sudo；EEVEE(taa4) 150帧约115–190s（SwiftShader 软件管线，见 WP9 性能边界），T10 真片 12 项全 pass |
 | 08 | Three.js (mrdoob/three.js) | 3D 引擎底座（T2/T3） | MIT | 已验证 | `three@0.187.0`；探针 Vector3 向量运算微测通过 |
 | 09 | react-three-rapier (pmndrs) | 3D 物理（真实碰撞/刚体） | MIT | 已验证 | `@react-three/rapier@2.2.0`；Node 导入 `Physics`/`RigidBody` 存在（WASM 渲染探针延至 WP3 浏览器/Remotion 场景） |
 | 10 | react-postprocessing (pmndrs) | 电影后期（辉光/景深/暗角） | MIT | 已验证 | `@react-three/postprocessing@3.2.2`；导入 `EffectComposer`/`Bloom` 存在 |
@@ -344,4 +344,27 @@ T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二
 ### 总检与 20/20 闭环
 - `verify_all_gallery.mjs` 升 10 片：**10/10 全绿** + timeline/blender-gate/workbench-ui 三套退出码 0（104.4s），审计报告刷新（含 T10 行）。
 - **07 Blender 状态正式升级：已验证（本机 `~/.local/opt/blender` 真渲染 T10）**，20 工具全员落位：已验证 14 项（01 规范预设落地 / 02 / 06 技法 / 08 / 09 / 10 / 11 解析火花替代 / 12 / 13 / 14 / 15 Manim / 16 Lottie / 17 Openverse / 18 librosa / 19 WhisperX / 20 FFmpeg / 07 Blender）、技法吸收 3 项（03 无 LICENSE 仅结构 / 04 / 05）、替代呈现 2 项（quarks 批渲染不可见、postprocessing 手工管线替代）、门控降级保留（云端 Blender 未装探针回退）。细节见上各 WP 节与 20 工具核验表。
+
+
+---
+
+## WP10 优化循环（总监工巡检派单，2026-12-10 完成）
+
+### P0 链路与门控真修
+- 资产路径统一 `resolveAssetPath(manifestPath, p)`（先 manifest 同目录、再回退仓库根），intent 默认路径改根相对（`samples/sculta/t9_assembly.*`）；Web 路由 T9/T10 manifest 落盘到 `outputs/work/web-renders/` 后可真实编译（门控 D 路径与冒烟验证）。
+- `findBlenderBin()` 严格模式：`BLENDER_BIN` 非空不存在即判缺失（不再静默回退本机），路径 A 断言收紧为仅 `blender-binary-missing`；云端派发前 `rmSync(outPath)` 并识别 `BINARY_MISSING`（本轮实测 `cloud-blender-missing`）；`srtTime` 分钟公式修正 `(ms%3600000)/60000`，`test_timeline` 补跨分钟断言（75.5s→00:01:15,500）。
+
+### P0 工作台后端与交互
+- `serveFile` 删除 `spawnSync('cat')`，顶层 `createReadStream` + `Accept-Ranges: bytes` + `206 Partial Content`（验收脚本断言 Range 0-1023→206）；`/api/forensics` 改异步 `spawn` 不阻塞事件循环；`/api/gallery` 动态解析每模板 `posterUrl`（读 evidence report 帧序，10/10 HTTP 200）；队列自动质检透传期望宽高/时长走完整 12 项（前端中文徽章齐全）。
+- 前端：删除硬编码 Poster 表改消费 gallery `posterUrl`（含原漏掉的 T2、纠正的 T4）；路由后同步预览视频与 Poster，页面首开即载 T1 可播；完片仅 `done && outputUrl` 时切源（且 focus 任务优先）；右上角动态 `location.host`；`beatShiftMs` 改非破坏基线偏移；日志 `word-break: break-word`；1080 档上传行不折行。验收 `verify_workbench_ui.mjs` 升级断言（Range/十 poster/12 项质检/路由同步），20/20（扩展后 41 项含 poster 逐项）全过。
+
+### P1 画质精修与 T10 提速（串行重渲）
+- T2：前玻璃球帽压轴修正（沿镜轴压扁贴合前环）、引线加水平短臂分错行（不再同竖线重合）、`explodeScale` 真消费、PMREM dispose。
+- T4：Manim 读取 manifest 宽高/帧率/主题色板，圆心右移下避副标题重叠。
+- T7：注脚限宽不撞框、滚动行程收紧防 Prompt 裁切、图注口吻收敛。
+- T9：删除未用分组死代码，`explodeScale` 接入声明式分组，材质按零件名映射。
+- T10：EEVEE 基准——taa16 约 1.27s/帧、taa4 约 0.75s/帧（关 raytracing、shadow/gtao 开）；选 taa4 消除金属颗粒感的可感范围（目检噪点可接受）并压总时长至约 115s（仍超 90s 目标：SwiftShader 软件管线上限，已如实记录基准表）。弧形 cyclorama（radius 26）取代竖墙+120 地面，消除地平线缝与黑场穿帮（相机出筒黑屏已根因修复：圆柱内壁遮挡）；`--samples` 接通 taa、爆炸帧按 `--frames` 等比、Blender `-t 6`、drawtext 改 `textfile=` + 字号按分辨率缩放；Tweakpane 侧 T10 的 engine/samples 已可经 manifest params 调（工作台表单沿用既有通用参数面）。
+
+### P2 文档对齐
+- README 速查表重排为 T1→T10 顺序并同步十片口径；`package.json` 描述与 `workbench/verify:all/verify:ui` 快捷脚本补齐；STATE 07 行状态同步为已验证。
 

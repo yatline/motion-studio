@@ -2,16 +2,28 @@
 // 优先级：云端 muse-vm（/home/hatch）→ 本地 BLENDER_BIN → 优雅降级 sculta-cad / remotion-t2。
 // 每条路径都落结构化审计记录，绝不让整条管线崩溃。不下载 377MB 安装包（派单铁律）。
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
+export function resolveAssetPath(manifestPath, p) {
+  if (!p) return null;
+  const manifestDir = path.dirname(manifestPath ?? path.join(ROOT, 'samples/manifests/t9_demo.json'));
+  const relToManifest = path.resolve(manifestDir, p);
+  if (existsSync(relToManifest)) return relToManifest;
+  const relToRoot = path.resolve(ROOT, p);
+  if (existsSync(relToRoot)) return relToRoot;
+  return relToManifest;
+}
+
 export function findBlenderBin() {
   const fromEnv = process.env.BLENDER_BIN;
-  if (fromEnv && existsSync(fromEnv)) return fromEnv;
-  if (fromEnv && !path.isAbsolute(fromEnv)) return fromEnv;
+  if (fromEnv) {
+    // 严格模式：显式指定的路径不存在就直接判缺失，绝不静默回退本机（防假绿）
+    return existsSync(fromEnv) ? fromEnv : null;
+  }
   const localOpt = path.join(process.env.HOME ?? '', '.local/bin/blender');
   if (localOpt && existsSync(localOpt)) return localOpt;
   const probe = spawnSync(process.platform === 'win32' ? 'where' : 'which', ['blender'], { encoding: 'utf8' });
@@ -54,6 +66,7 @@ export function probeMuseVm(timeoutMs = 15000) {
 // 云端派发闭环（在线时真执行）：wake → send（含无头 blender 指令）→ files 轮询 → download 拉回。
 // 任一步失败/超时都返回 { ok:false, reason } 由上层降级，不抛穿管线。
 export function dispatchCloudBlender({ scene, manifest, outPath, timeoutS = 120, probe }) {
+  rmSync(outPath, { force: true }); // 派发前清旧产物，防残留误报 cloud-rendered
   const cli = process.env.MUSE_CLI_BIN || 'muse-cli';
   const run = (args, timeoutMs) => spawnSync(cli, args, { encoding: 'utf8', timeout: timeoutMs });
   const steps = [];
@@ -71,6 +84,8 @@ export function dispatchCloudBlender({ scene, manifest, outPath, timeoutS = 120,
   mkdirSync(dlDir, { recursive: true });
   const send = run(['send', '--wait', String(Math.min(timeoutS, 300)), '--download', dlDir, prompt], (timeoutS + 30) * 1000);
   steps.push({ step: 'send', exit: send.status ?? -1 });
+  const sendOut = `${send.stdout ?? ''}\n${send.stderr ?? ''}`;
+  if (/BINARY_MISSING/.test(sendOut)) return { ok: false, reason: 'cloud-blender-missing', steps, detail: sendOut.slice(0, 300) };
   if (send.status !== 0) return { ok: false, reason: 'cloud-send-failed', steps, detail: String(send.stderr ?? '').slice(0, 300) };
   const files = run(['files', '--limit', '5'], 30000);
   steps.push({ step: 'files', exit: files.status ?? -1 });
@@ -141,14 +156,14 @@ export async function renderBlenderScene(ctx) {
   // 原生无头渲染链（WP9 零降级主路径）：scene 声明 glb（Sculta 编译产物）→ 调 blender_render_scene.py 逐帧渲染
   const glbInput = params.glb ?? scene.content?.glb ?? null;
   if (!blendPath && glbInput) {
-    const glbAbs = path.resolve(path.dirname(manifest._path ?? ROOT), glbInput);
+    const glbAbs = resolveAssetPath(manifest._path, glbInput);
     const framesDir = path.join(path.dirname(outPath), `${path.basename(outPath, path.extname(outPath))}_frames`);
     mkdirSync(framesDir, { recursive: true });
     const engineName = params.engine ?? 'BLENDER_EEVEE_NEXT';
     const nativeTimeoutS = params.native_timeout_s ?? Math.max(timeoutS, 120);
     const t0n = Date.now();
     const script = path.join(ROOT, 'src/engines/blender_render_scene.py');
-    const r = spawnSync(bin, ['--background', '--python', script, '--',
+    const r = spawnSync(bin, ['-t', String(params.threads ?? 6), '--background', '--python', script, '--',
       '--glb', glbAbs,
       '--out-dir', framesDir,
       '--engine', engineName,
@@ -169,9 +184,17 @@ export async function renderBlenderScene(ctx) {
     // 帧序列 → 片段 mp4（无音轨，终合成混音）
     const fpsN = ctx.fps ?? 30;
     const ffmpegBin = existsSync(path.join(ROOT, 'bin/ffmpeg')) ? path.join(ROOT, 'bin/ffmpeg') : 'ffmpeg';
-    const titleText = (scene.content?.title ?? 'Blender 原生光追 · 摄影棚渲染').replace(/:/g, '\\:');
+    const titleText = scene.content?.title ?? 'Blender 原生光追 · 摄影棚渲染';
+    const titleFile = path.join(framesDir, '_title.txt');
+    const subFile = path.join(framesDir, '_sub.txt');
+    writeFileSync(titleFile, titleText, 'utf8');
+    writeFileSync(subFile, 'NATIVE BLENDER 4.2 LTS', 'utf8');
+    const fontScale = (ctx.height ?? 720) / 720;
+    const titleFs = Math.round(34 * fontScale);
+    const subFs = Math.round(19 * fontScale);
+    const vf = `drawtext=textfile=${titleFile}:x=56:y=44:fontsize=${titleFs}:fontcolor=white@0.92:fontfile=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc,drawtext=textfile=${subFile}:x=56:y=${44 + titleFs + 14}:fontsize=${subFs}:fontcolor=white@0.62:fontfile=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`;
     const enc = spawnSync(ffmpegBin, ['-y', '-v', 'error', '-framerate', String(fpsN), '-i', path.join(framesDir, 'frame_%04d.png'),
-      '-vf', `drawtext=text='${titleText}':x=56:y=44:fontsize=34:fontcolor=white@0.92:fontfile=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc,drawtext=text='NATIVE BLENDER 4.2 LTS':x=56:y=92:fontsize=19:fontcolor=white@0.62:fontfile=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`,
+      '-vf', vf,
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', outPath], { encoding: 'utf8', timeout: 300000 });
     if (enc.status !== 0 || !existsSync(outPath)) {
       return degrade('blender-output-missing', { blender_bin: bin, elapsed_ms: elapsedN, ffmpeg_tail: String(enc.stderr ?? '').slice(-500) });

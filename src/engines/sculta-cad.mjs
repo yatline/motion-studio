@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSculta } from 'sculta-3d';
 import { renderRemotionScene, defaultTheme } from './remotion-shared.mjs';
+import { resolveAssetPath } from './blender.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -31,7 +32,7 @@ export async function renderScultaCadScene(ctx) {
   const params = scene.params ?? {};
   const content = scene.content ?? {};
   const inline = content.scultaCode ?? params.scultaCode ?? null;
-  const scriptPath = params.script ? path.resolve(manifestDir, params.script) : null;
+  const scriptPath = params.script ? resolveAssetPath(manifest._path, params.script) : null;
   const code = inline ?? (scriptPath && existsSync(scriptPath) ? readFileSync(scriptPath, 'utf8') : null);
   if (!code) throw new Error('sculta-cad 场景缺少 content.scultaCode 或 params.script');
 

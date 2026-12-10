@@ -3,13 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "通用动效与自动视频工作台（WP0 脚手架：核心栈探针）",
+  "description": "通用动效与自动视频工作台（T1–T10 十大模板 + 工作台 Web UI 7788）",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "probe:node": "node scripts/probe_node.mjs",
-    "verify:test": "bash scripts/make_synthetic_test.sh && python3 scripts/verify_video.py samples/test_tone_2s.mp4 --expected-width 640 --expected-height 360 --expected-duration 2.0 --expect-audio"
+    "verify:test": "bash scripts/make_synthetic_test.sh && python3 scripts/verify_video.py samples/test_tone_2s.mp4 --expected-width 640 --expected-height 360 --expected-duration 2.0 --expect-audio",
+    "workbench": "./start-workbench.sh",
+    "verify:all": "node scripts/verify_all_gallery.mjs",
+    "verify:ui": "PORT=7789 node scripts/verify_workbench_ui.mjs",
+    "verify:timeline": "node scripts/test_timeline.mjs",
+    "verify:gate": "node scripts/test_blender_gate.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.0",

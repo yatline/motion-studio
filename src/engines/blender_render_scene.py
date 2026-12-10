@@ -16,6 +16,7 @@ import os
 import sys
 
 import bpy
+from mathutils import Vector
 
 
 def parse_args():
@@ -30,9 +31,9 @@ def parse_args():
     p.add_argument("--frames", type=int, default=150)
     p.add_argument("--samples", type=int, default=32)
     p.add_argument("--threads", type=int, default=6)
-    p.add_argument("--explode-start", type=int, default=52)
-    p.add_argument("--explode-end", type=int, default=96)
-    p.add_argument("--collapse-start", type=int, default=118)
+    p.add_argument("--explode-start", type=int, default=None)
+    p.add_argument("--explode-end", type=int, default=None)
+    p.add_argument("--collapse-start", type=int, default=None)
     return p.parse_args(argv)
 
 
@@ -70,6 +71,9 @@ def smoothstep01(x):
 
 def main():
     args = parse_args()
+    if args.explode_start is None: args.explode_start = max(1, int(args.frames * 0.35))
+    if args.explode_end is None: args.explode_end = max(args.explode_start + 1, int(args.frames * 0.64))
+    if args.collapse_start is None: args.collapse_start = max(args.explode_end + 1, int(args.frames * 0.79))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(args.glb))
 
@@ -123,6 +127,13 @@ def main():
     floor.name = "studio_floor"
     floor_mat = make_material("studio_floor", (0.05, 0.055, 0.07), 0.1, 0.85)
     floor.data.materials.append(floor_mat)
+    # 无缝弧形背景（cyclorama）：大半径圆柱内壁贴合地面边缘，消除地平线硬缝
+    bpy.ops.mesh.primitive_cylinder_add(radius=26, depth=16, location=(0, 14, 5), vertices=48)
+    cyc = bpy.context.active_object
+    cyc.name = "studio_cyclorama"
+    cyc.scale = (1, 1, 1)
+    cyc.data.materials.append(make_material("studio_cyclorama", (0.045, 0.05, 0.065), 0.05, 0.92))
+    # 只显示内壁（背面剔除由材质决定）；圆柱底缘与地面交界处以暗色融合
     # 三点柔光
     def area_light(name, loc, rot, energy, size=4.0, color=(1, 1, 1)):
         data = bpy.data.lights.new(name, type="AREA")
@@ -182,7 +193,11 @@ def main():
     else:
         # EEVEE：taa 16 采样（探针实测单帧 ~0.4s 量级，150 帧远低于 90s 红线）
         try:
-            scene.eevee.taa_render_samples = 8
+            scene.eevee.taa_render_samples = max(4, args.samples)
+            try:
+                scene.eevee.use_raytracing = False
+            except Exception:
+                pass
             scene.eevee.use_shadows = True
             scene.eevee.use_gtao = True
         except Exception:
@@ -209,15 +224,7 @@ def main():
         radius = max(9.5, 10.6 - f * 0.4)
         height = 2.6 + math.sin(frame * 0.02) * 0.25 + f * 0.35
         cam.location = (math.sin(yaw) * radius, -math.cos(yaw) * radius, height)
-        # 看向原点附近
-        direction = (-cam.location.x, -cam.location.y, 0.15 - cam.location.z)
-        cam.rotation_euler = (
-            math.atan2(math.hypot(direction[0], direction[1]), direction[2]) - math.pi / 2 + math.pi / 2,
-            0,
-            math.atan2(direction[1], direction[0]) + math.pi / 2,
-        )
-        # 上式等价于常规 look-at；用 to_track_quat 复核更稳：
-        from mathutils import Vector
+        # look-at 原点附近
         look_dir = Vector((0, 0, 0.15)) - cam.location
         cam.rotation_euler = look_dir.to_track_quat("-Z", "Y").to_euler()
         cam.keyframe_insert(data_path="location", frame=frame)

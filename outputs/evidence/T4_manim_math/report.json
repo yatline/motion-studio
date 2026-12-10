@@ -15,7 +15,7 @@
     "channels": 2
   },
   "duration_s": 6.0,
-  "size_bytes": 496678,
+  "size_bytes": 495637,
   "loudness": {
     "mean_volume_db": -17.2,
     "max_volume_db": -1.4
@@ -29,26 +29,26 @@
   "frame_stats": [
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T4_manim_math/frame_01_t0.75s.png",
-      "mean": 27.56,
+      "mean": 27.57,
       "stddev": 11.57
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T4_manim_math/frame_02_t2.25s.png",
-      "mean": 28.93,
-      "stddev": 13.64
+      "mean": 28.94,
+      "stddev": 13.65
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T4_manim_math/frame_03_t3.75s.png",
-      "mean": 29.49,
-      "stddev": 14.55
+      "mean": 29.5,
+      "stddev": 14.56
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T4_manim_math/frame_04_t5.25s.png",
-      "mean": 29.64,
-      "stddev": 14.71
+      "mean": 29.63,
+      "stddev": 14.74
     }
   ],
-  "max_adjacent_frame_diff": 1.582,
+  "max_adjacent_frame_diff": 1.587,
   "allow_static": false,
   "decode_stderr_tail": "",
   "checks": [
@@ -110,7 +110,7 @@
     {
       "name": "frames_have_motion",
       "pass": true,
-      "detail": "max_adjacent_diff=1.582 threshold=1.0 diffs=[1.58, 1.32, 0.97]"
+      "detail": "max_adjacent_diff=1.587 threshold=1.0 diffs=[1.59, 1.32, 0.98]"
     }
   ],
   "ok": true

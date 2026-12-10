@@ -40,7 +40,7 @@ function stereoChain(file) {
 function srtTime(s) {
   const ms = Math.round(s * 1000);
   const h = String(Math.floor(ms / 3600000)).padStart(2, '0');
-  const m = String(Math.floor((ms % 60000) / 60000)).padStart(2, '0');
+  const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0');
   const sec = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
   return `${h}:${m}:${sec},${String(ms % 1000).padStart(3, '0')}`;
 }

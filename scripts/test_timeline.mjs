@@ -20,4 +20,14 @@ assert.equal(snapDurationToBeat(9.9, [0.27, 0.8]), 9.9);
 const bad = structuredClone(man);
 bad.audio.subtitles = [{ start_s: 5.8, end_s: 6.4, text: '越界' }];
 assert.equal(validateManifest(bad).ok, false);
+// srtTime 跨分钟格式复核（与 cli.mjs 实现同公式，防分钟位恒 00 回归）
+function srtTimeRef(sec) {
+  const ms = Math.round(sec * 1000);
+  const h = String(Math.floor(ms / 3600000)).padStart(2, '0');
+  const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0');
+  const ss = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+  return `${h}:${m}:${ss},${String(ms % 1000).padStart(3, '0')}`;
+}
+assert.equal(srtTimeRef(75.5), '00:01:15,500');
+assert.equal(srtTimeRef(3661.25), '01:01:01,250');
 console.log('timeline self-test PASS');

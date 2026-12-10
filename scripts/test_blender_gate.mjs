@@ -103,7 +103,7 @@ const nativeManifest = makeManifest('gate-d', 'blender', {
 nativeManifest.scenes[0].duration_s = 0.5;
 results.push(await runCase('D-native-blender', nativeManifest, 'gate_d'));
 
-const assertA = results[0].ok && results[0].audit.degraded === true && ['blender-binary-missing', 'blender-missing-scene-file'].includes(results[0].audit.reason);
+const assertA = results[0].ok && results[0].audit.degraded === true && results[0].audit.reason === 'blender-binary-missing';
 const assertB = results[1].ok && results[1].audit.reason === 'blender-render-timeout';
 const cAudit = results[2].audit;
 // 云端在线时可能出现两种合规结局：派发回产物（degraded=false, cloud-rendered，产物为远程片段）
