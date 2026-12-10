@@ -15,7 +15,7 @@
     "channels": 2
   },
   "duration_s": 6.0,
-  "size_bytes": 1045208,
+  "size_bytes": 1055648,
   "loudness": {
     "mean_volume_db": -16.5,
     "max_volume_db": -1.5
@@ -29,26 +29,26 @@
   "frame_stats": [
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_01_t0.75s.png",
-      "mean": 31.85,
-      "stddev": 30.02
+      "mean": 25.88,
+      "stddev": 23.55
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_02_t2.25s.png",
-      "mean": 31.81,
-      "stddev": 30.11
+      "mean": 25.86,
+      "stddev": 23.67
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_03_t3.75s.png",
-      "mean": 33.83,
-      "stddev": 32.76
+      "mean": 28.25,
+      "stddev": 26.36
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_04_t5.25s.png",
-      "mean": 33.84,
-      "stddev": 32.82
+      "mean": 28.27,
+      "stddev": 26.44
     }
   ],
-  "max_adjacent_frame_diff": 10.55,
+  "max_adjacent_frame_diff": 11.282,
   "allow_static": false,
   "decode_stderr_tail": "",
   "checks": [
@@ -105,12 +105,12 @@
     {
       "name": "frames_not_blank",
       "pass": true,
-      "detail": "min_stddev=30.02 threshold=3.0 (全黑/纯色帧 stddev≈0)"
+      "detail": "min_stddev=23.55 threshold=3.0 (全黑/纯色帧 stddev≈0)"
     },
     {
       "name": "frames_have_motion",
       "pass": true,
-      "detail": "max_adjacent_diff=10.55 threshold=1.0 diffs=[5.61, 10.55, 3.72]"
+      "detail": "max_adjacent_diff=11.282 threshold=1.0 diffs=[5.62, 11.28, 3.75]"
     }
   ],
   "ok": true

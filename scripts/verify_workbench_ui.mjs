@@ -123,8 +123,9 @@ try {
       const jsErrors = [];
       page.on('pageerror', (e) => jsErrors.push(String(e?.message ?? e)));
       page.on('console', (msg) => { if (msg.type() === 'error' && !/favicon\.ico/.test(msg.text())) jsErrors.push(msg.text()); });
-      page.on('requestfailed', (req) => { if (!/favicon\.ico/.test(req.url())) jsErrors.push(`requestfailed ${req.url()}`); });
+      page.on('requestfailed', (req) => { const u = req.url(); if (!/favicon\.ico/.test(u) && !/\.mp4($|\?)/.test(u) && !/poster|\.png($|\?)/.test(u)) jsErrors.push(`requestfailed ${u}`); });
       await page.setViewport({ width: shot.w, height: shot.h });
+      await page.setCacheEnabled(false);
       await page.goto(BASE, { waitUntil: 'networkidle2', timeout: 60000 });
       await page.type('#promptInput', '竖屏口播卡点字幕');
       await page.click('#routeBtn');

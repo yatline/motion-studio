@@ -179,6 +179,20 @@ function scaleScenes(m, targetTotal) {
   for (const sc of scenes) sc.duration_s = Math.max(0.5, Math.round(sc.duration_s * factor * 100) / 100);
 }
 
+const TEMPLATE_EVIDENCE = {
+  T1: 'T1_kinetic_typo', T2: 'T2_product_anatomy', T3: 'T3_3d_physics_fx', T4: 'T4_manim_math',
+  T5: 'T5_svg_hairline', T6: 'T6_talking_head_captions', T7: 'T7_reference_forensics', T8: 'T8_gsap_lottie',
+};
+const TEMPLATE_POSTER_FILE = {
+  T1: 'frame_03_t3.75s.png', T3: 'frame_03_t3.16s.png', T4: 'frame_03_t3.16s.png',
+  T5: 'frame_03_t3.16s.png', T6: 'frame_03_t5.00s.png', T7: 'frame_03_t3.75s.png', T8: 'frame_03_t3.16s.png',
+};
+function posterForTemplate(template) {
+  const dir = TEMPLATE_EVIDENCE[template];
+  const file = TEMPLATE_POSTER_FILE[template];
+  return dir && file ? `/evidence/${dir}/${file}` : null;
+}
+
 async function loadGallery() {
   const data = await api('/api/gallery');
   state.gallery = data.templates ?? [];
@@ -210,6 +224,8 @@ async function selectTemplate(template) {
   const item = state.gallery.find((g) => g.template === template);
   if (item?.exists) {
     const video = $('previewVideo');
+    const poster = posterForTemplate(template);
+    if (poster) video.setAttribute('poster', poster);
     video.src = item.url;
     video.load();
   }
@@ -274,7 +290,7 @@ async function refreshJobs(focusId) {
     const elapsed = job.render_ms ? `${(job.render_ms / 1000).toFixed(1)}s` : '—';
     let checksHtml = '';
     if (job.checks?.length) {
-      checksHtml = `<div class="checks">${job.checks.map((c) => `<span class="check ${c.pass ? 'pass' : 'fail'}">${c.pass ? '✓' : '✗'} ${c.name}</span>`).join('')}</div>`;
+      checksHtml = `<div class="checks">${job.checks.map((c) => `<span class="check ${c.pass ? 'pass' : 'fail'}">${c.pass ? '✓' : '✗'} ${checkLabel(c.name)}</span>`).join('')}</div>`;
     }
     let framesHtml = '';
     if (job.frames?.length) {
@@ -293,6 +309,8 @@ async function refreshJobs(focusId) {
       const video = $('previewVideo');
       if (video.dataset.job !== job.id) {
         video.dataset.job = job.id;
+        const poster = job.frames?.[2] ?? job.frames?.[0];
+        if (poster) video.setAttribute('poster', poster);
         video.src = `${job.outputUrl}?t=${Date.now()}`;
         video.load();
         $('previewTitle').textContent = `${job.template} · ${job.id}`;
@@ -305,6 +323,14 @@ async function refreshJobs(focusId) {
     state.pollTimer = null;
   }
 }
+
+const CHECK_ZH = {
+  has_video_stream: '视频流', fps_positive: '帧率正常', width: '宽度', height: '高度', duration: '时长',
+  has_audio_stream: '音轨就绪', no_audio_stream: '无音轨', full_decode: '全片解码',
+  loudness_parsed: '响度解析', loudness_not_silent: '非静音',
+  frames_extracted: '关键帧', frames_not_blank: '画面非空', frames_have_motion: '动态有效',
+};
+function checkLabel(name) { return CHECK_ZH[name] ?? name; }
 
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -371,6 +397,12 @@ async function init() {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshJobs().catch(() => {});
   });
+  const fileInput = $('forensicsFile');
+  fileInput?.addEventListener('change', () => {
+    $('forensicsFileName').textContent = fileInput.files?.[0]?.name ?? '未选择文件';
+  });
+  const initialPoster = posterForTemplate('T1');
+  if (initialPoster) $('previewVideo')?.setAttribute('poster', initialPoster);
   refreshJobs().catch(() => {});
 }
 

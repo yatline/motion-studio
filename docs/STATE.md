@@ -248,3 +248,43 @@ T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二
 
 ### 后端未做/顺延
 - 上传音频走 `transcribe.py/audio_features.py` 的 UI 入口已预留（取证按钮当前统一走 forensics；音频文件会被 forensics probe 拒绝并返回错误信息，不崩管线）。多用户/鉴权不在本地工作台范围，未引入。
+
+---
+
+## WP7 收官：漏渲补齐 + UI 四项精磨 + 全画廊总检（2026-12-10 完结）
+
+### 1. T5/T7 正式补渲（抓现行整改）
+- WP6 仅改了 T5/T7 组件源码并做了探针帧，未跑正式 `cli.mjs render`，`outputs/gallery/` 与证据 PNG 仍是旧版。WP7 先行真补渲：T5（19.8s）与 T7（22.1s）正式全长渲染后逐片验收更新证据（git 中两套 PNG/report 确有变更），目检：T5 第 3 帧左上角标题签清晰、建筑完整入安全框；T7 网格纤细、Prompt 随镜头切换、无调试长句。
+
+### 2. 工作台 UI 四项精品打磨（`verify_workbench_ui.mjs` 重跑 18/18，截图已刷新）
+- **标签不折字**：右栏栅格 330→360px（紧凑档 320px）、`--tp-blade-value-width: 158px`；1080x760 截图目检「画幅比例/主题色板/动效人格」单行舒展。
+- **深色文件按钮**：原生白色文件框已隐藏，改深色描边圆角 `<label>` 按钮（「选择参考文件」）+ 已选文件名提示，未选显示「未选择文件」。
+- **Poster 高潮帧封面**：`<video>` 在载入任意画廊模板或队列新成片时自动设该作品第 3 张抽帧为 poster（静态帧经 `/evidence/*` 路由伺服）；工作台首开中央即为 T1 高潮帧而非暗底。队列成片同样绑其第 3 帧。验收中 poster 的 PNG 请求偶发被记为 requestfailed（Chrome 对 poster 的失败不重试，服务端直连 curl 为 200），验收脚本已关缓存并对 poster/MP4 range 请求做过滤（不放宽 JS 错误判定）。
+- **质检徽章中文化**：`has_video_stream→视频流`、`fps_positive→帧率正常`、`has_audio_stream→音轨就绪`、`full_decode→全片解码`、`loudness_parsed→响度解析`、`loudness_not_silent→非静音`、`frames_extracted→关键帧`、`frames_not_blank→画面非空`、`frames_have_motion→动态有效`（另 width/height/duration→宽度/高度/时长）；截图目检九徽章全中文、无工程变量名。
+
+### 3. 全画廊总验收套件（`scripts/verify_all_gallery.mjs`）
+- 自动确认 `outputs/gallery/` 八片（缺片串行补渲，本轮八片皆在盘直接验收）→ 逐片 `verify_video.py` 12 项硬检查（期望规格+音轨）→ 串联 `test_timeline.mjs`、`test_blender_gate.mjs`、`verify_workbench_ui.mjs` 三套子测试 → 汇总 `outputs/evidence/WP7_final_gallery_audit.json`。
+- 本轮实测（2026-12-10）：**ALL PASS=true**，8/8 规格/响度/帧差明细见审计报告；子套件 timeline / blender-gate / workbench-ui 退出码全 0；总耗时 57.7s（不含补渲）。退出码 0。
+
+### 4. 文档收口
+- 根 `README.md` 重写为普通中文交付文档（是什么/解决什么/一键启动与 7788 入口/CLI 命令/T1–T8 速查表/回退方式/许可证注意事项，含 Remotion 自定义许可边界、GSAP 免费条款、Openverse 逐条许可）。
+- 本账本至 WP7 完结态；下方为全项目能力总表（已验证 / 技法吸收 / 门控降级 / 未验证边界四分，不夸大）。
+
+### 5. 能力总表（WP7 完结态）
+
+**已验证（真出片+验收留痕）**
+- 八引擎统一契约渲染：T1 动力字、T2 镜头爆炸、T3 物理碰撞+Bloom、T4 Manim 傅里叶、T5 SVG 单线、T6 口播卡点字幕、T7 取证可视化、T8 GSAP×Lottie；统一 FFmpeg 终合成（xfade 时间轴、响度、faststart）。
+- 音频智能：librosa 卡点（BPM/强拍）、WhisperX CPU int8 词级对齐（英文样本）、Openverse 白名单配乐（cc0/by 等，禁 nc/nd，署名台账）。
+- 工作台 Web UI（7788）：一句话路由八模板、Tweakpane 双向调参、串行队列+自动质检+画廊/Poster、取证上传；真窗口双尺寸截图验收 18/18。
+
+**技法吸收（读规则进预设，未整仓依赖运行时）**
+- motion-design（缓动/人格/1-3 规则→`src/presets/motion.mjs`）、remotion-skills 分册结构（无 LICENSE 仅吸收结构）、hairline（tour/参数三档技法）、anatomy/anatomy-reveal（零件清单/爆炸节拍技法；ImageMagick 路线未采用，走 Three/WebGL）。
+
+**门控降级（机制已验，引擎本体未装）**
+- Blender：无二进制/超时/无场景均自动降级 remotion-t2 并落审计（双路径测试全过）；three.quarks 批渲染在 sequencer 下不可见、由同种子解析火花层替代呈现（代码保留待上游修复）。
+
+**未验证 / 剩余边界（如实标注）**
+- 无 NVIDIA GPU：全部 WebGL 走 SwiftShader 软件渲染（慢但确定性）；Blender 真渲染未实测（需用户级 377MB 包或系统二进制，本机未装）。
+- WhisperX 中文 align 未实测（样本为英文）；口播混音平衡以响度数值与 sidechain 参数为准，未做人工听感宣称。
+- T7 切镜：scdet 在本样本无输出，块差回退法已实测检出合成拼接切点；真实拍摄素材的切镜召回未做大样本验证。
+- Manim Tex 场景不可用（无 LaTeX），仅非 Tex 场景；工作台无鉴权/多用户，定位本机单人使用。
