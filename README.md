@@ -41,7 +41,7 @@ npm install
 bash scripts/setup_python.sh
 ```
 
-## 九大模板速查（T1–T9）
+## 十大模板速查（T1–T10）
 
 | 模板 | 输入 → 输出 | 引擎 | 样例 manifest |
 |---|---|---|---|
@@ -53,6 +53,7 @@ bash scripts/setup_python.sh
 | T6 口播字幕 | 人声 → 竖屏逐词卡拉OK字幕（8s） | Remotion + WhisperX | `t6_demo.json` |
 | T7 参考取证 | 参考 MP4 → 取证面板+分段提示词包（6s） | Remotion + librosa | `t7_demo.json` |
 | T9 Sculta CAD | .sculta/机械零件描述 → 布尔倒角建模爆炸拆解（6s） | Sculta + Three.js | `t9_demo.json` |
+| T10 Blender 原生 | Sculta GLB → 摄影棚 PBR 光影渲染（5s） | Blender 4.2 LTS（EEVEE） | `t10_demo.json` |
 | T8 网页动效 | 动效描述 → 时间轴卡片+Lottie（5s） | GSAP + Lottie | `t8_demo.json` |
 
 * T3 后期用 three addons 同名管线；quarks 批渲染在当前时序下不可见，场景内用同种子解析火花层保证可见（见 `docs/STATE.md`）。
@@ -63,13 +64,13 @@ bash scripts/setup_python.sh
 src/schema/      manifest 契约与校验（含帧精确时间轴）
 src/presets/     动效预设（签名缓动/弹簧/人格/时长）
 src/engines/     各引擎适配器（注册表 index.mjs）
-src/remotion/    Remotion 组件 T1/T2/T3/T5/T6/T7/T8
+src/remotion/    Remotion 组件 T1/T2/T3/T5/T6/T7/T8/T9
 src/audio/       合成节拍音轨 + Openverse 合规配乐
 src/router/      一句话意图路由
 src/server/      工作台后端(7788) + 前端页面
 scripts/         验收器/探针/取证/测试套件
 samples/         示例 manifest + 参考取证包
-outputs/gallery/ 九大正式样片（留盘，gitignore）
+outputs/gallery/ 十大正式样片（留盘，gitignore）
 outputs/evidence/ 每片 4 帧 + 验收报告（入仓留痕）
 docs/STATE.md    完整状态账本（已验证/降级/未验证边界）
 ```

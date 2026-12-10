@@ -53,7 +53,7 @@ try {
 
   // 1) gallery 8 模板
   const gal = await apiJson('/api/gallery');
-  assert('gallery-9', gal.status === 200 && gal.data.templates?.length === 9,
+  assert('gallery-10', gal.status === 200 && gal.data.templates?.length === 10,
     gal.data.templates?.map((t) => t.template).join(','));
 
   // 2) route 至少 5 种意图
@@ -65,6 +65,7 @@ try {
     { text: '复刻参考视频', expect: 'T7' },
     { text: '等距建筑线条动画', expect: 'T5' },
     { text: 'CAD 布尔建模机械零件', expect: 'T9' },
+    { text: 'Blender Cycles 摄影棚渲染', expect: 'T10' },
   ];
   for (const c of cases) {
     const r = await apiJson('/api/route', {

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "Blender 原生光追 · 摄影棚渲染 T10",
+    "aspect": "16:9",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "theme": {
+      "bg": "#0B0E14",
+      "fg": "#F2F4F8",
+      "muted": "#9AA3B2",
+      "accent": "#5B8CFF",
+      "accent2": "#F0B24A"
+    },
+    "motionPreset": "premium"
+  },
+  "audio": {
+    "source": {
+      "kind": "synth",
+      "synthPattern": "drums"
+    },
+    "bpm": 108,
+    "beat_times": [],
+    "subtitles": [],
+    "target_lufs": -14,
+    "fade_in_s": 0.15,
+    "fade_out_s": 0.3
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "engine": "blender",
+      "duration_s": 5,
+      "transition": {
+        "type": "cut"
+      },
+      "camera": {
+        "type": "static"
+      },
+      "params": {
+        "glb": "../sculta/t9_assembly.glb",
+        "engine": "BLENDER_EEVEE_NEXT",
+        "samples": 8,
+        "threads": 6,
+        "timeout_s": 30,
+        "native_timeout_s": 300,
+        "fallback_engine": "sculta-cad"
+      },
+      "content": {
+        "title": "Blender 原生光追 · 摄影棚渲染",
+        "subtitle": "Sculta CAD → Cycles → 终合成"
+      }
+    }
+  ]
+}

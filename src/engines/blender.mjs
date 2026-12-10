@@ -12,12 +12,18 @@ export function findBlenderBin() {
   const fromEnv = process.env.BLENDER_BIN;
   if (fromEnv && existsSync(fromEnv)) return fromEnv;
   if (fromEnv && !path.isAbsolute(fromEnv)) return fromEnv;
+  const localOpt = path.join(process.env.HOME ?? '', '.local/bin/blender');
+  if (localOpt && existsSync(localOpt)) return localOpt;
   const probe = spawnSync(process.platform === 'win32' ? 'where' : 'which', ['blender'], { encoding: 'utf8' });
   if (probe.status === 0) {
     const first = String(probe.stdout ?? '').trim().split(/\r?\n/)[0];
     if (first) return first;
   }
   return null;
+}
+
+function bundleDirFor(outPath) {
+  return path.dirname(outPath);
 }
 
 function writeAudit(auditPath, record) {
@@ -96,7 +102,7 @@ export async function renderBlenderScene(ctx) {
     console.warn(`[blender-gate] scene ${scene.id} 降级 -> ${fallbackEngine}: ${reason}`);
     const { getEngine } = await import('./index.mjs');
     const fallbackFn = getEngine(fallbackEngine);
-    const fallbackScene = { ...scene, engine: fallbackEngine, params: { ...(scene.content ? { ...scene.content } : {}), ...(scene.params ?? {}) } };
+    const fallbackScene = { ...scene, engine: fallbackEngine, params: { script: params.script ?? (fallbackEngine === 'sculta-cad' ? '../sculta/t9_assembly.sculta' : undefined), ...(scene.content ? { ...scene.content } : {}), ...(scene.params ?? {}) } };
     await fallbackFn({ ...ctx, scene: fallbackScene });
     return outPath;
   };
@@ -132,6 +138,47 @@ export async function renderBlenderScene(ctx) {
     return degrade('blender-binary-missing', { blender_bin: null });
   }
   const blendPath = params.blend_path ? path.resolve(path.dirname(manifest._path ?? ROOT), params.blend_path) : null;
+  // 原生无头渲染链（WP9 零降级主路径）：scene 声明 glb（Sculta 编译产物）→ 调 blender_render_scene.py 逐帧渲染
+  const glbInput = params.glb ?? scene.content?.glb ?? null;
+  if (!blendPath && glbInput) {
+    const glbAbs = path.resolve(path.dirname(manifest._path ?? ROOT), glbInput);
+    const framesDir = path.join(path.dirname(outPath), `${path.basename(outPath, path.extname(outPath))}_frames`);
+    mkdirSync(framesDir, { recursive: true });
+    const engineName = params.engine ?? 'BLENDER_EEVEE_NEXT';
+    const nativeTimeoutS = params.native_timeout_s ?? Math.max(timeoutS, 120);
+    const t0n = Date.now();
+    const script = path.join(ROOT, 'src/engines/blender_render_scene.py');
+    const r = spawnSync(bin, ['--background', '--python', script, '--',
+      '--glb', glbAbs,
+      '--out-dir', framesDir,
+      '--engine', engineName,
+      '--width', String(ctx.width ?? 1280),
+      '--height', String(ctx.height ?? 720),
+      '--fps', String(ctx.fps ?? 30),
+      '--frames', String(Math.round(scene.duration_s * (ctx.fps ?? 30))),
+      '--samples', String(params.samples ?? 16),
+      '--threads', String(params.threads ?? 6),
+    ], { encoding: 'utf8', timeout: nativeTimeoutS * 1000 });
+    const elapsedN = Date.now() - t0n;
+    if (r.error?.code === 'ETIMEDOUT' || (r.error && elapsedN >= nativeTimeoutS * 1000 - 100)) {
+      return degrade('blender-render-timeout', { blender_bin: bin, elapsed_ms: elapsedN, timeout_s: nativeTimeoutS, engine_used: 'blender-native-attempt' });
+    }
+    if (r.status !== 0) {
+      return degrade('blender-render-failed', { blender_bin: bin, elapsed_ms: elapsedN, exit_code: r.status ?? null, stderr_tail: String(r.stderr ?? '').slice(-800) });
+    }
+    // 帧序列 → 片段 mp4（无音轨，终合成混音）
+    const fpsN = ctx.fps ?? 30;
+    const ffmpegBin = existsSync(path.join(ROOT, 'bin/ffmpeg')) ? path.join(ROOT, 'bin/ffmpeg') : 'ffmpeg';
+    const titleText = (scene.content?.title ?? 'Blender 原生光追 · 摄影棚渲染').replace(/:/g, '\\:');
+    const enc = spawnSync(ffmpegBin, ['-y', '-v', 'error', '-framerate', String(fpsN), '-i', path.join(framesDir, 'frame_%04d.png'),
+      '-vf', `drawtext=text='${titleText}':x=56:y=44:fontsize=34:fontcolor=white@0.92:fontfile=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc,drawtext=text='NATIVE BLENDER 4.2 LTS':x=56:y=92:fontsize=19:fontcolor=white@0.62:fontfile=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`,
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', outPath], { encoding: 'utf8', timeout: 300000 });
+    if (enc.status !== 0 || !existsSync(outPath)) {
+      return degrade('blender-output-missing', { blender_bin: bin, elapsed_ms: elapsedN, ffmpeg_tail: String(enc.stderr ?? '').slice(-500) });
+    }
+    writeAudit(auditPath, { ...baseRecord, degraded: false, reason: 'native-rendered', engine_used: 'blender-native', blender_bin: bin, render_engine: engineName, elapsed_ms: elapsedN, frames_dir: framesDir });
+    return outPath;
+  }
   const t0 = Date.now();
   const args = blendPath
     ? ['-b', blendPath, '-o', outPath.replace(/\.[^.]+$/, ''), '-f', '1']

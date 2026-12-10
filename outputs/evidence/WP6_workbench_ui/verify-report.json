@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-10T05:18:29.435Z",
+  "generated_at": "2026-12-10T06:34:11.678Z",
   "base": "http://127.0.0.1:7789",
-  "passed": 19,
-  "total": 19,
+  "passed": 20,
+  "total": 20,
   "results": [
     {
       "name": "server-up",
@@ -10,9 +10,9 @@
       "detail": "[workbench] http://127.0.0.1:7789 (root=/home/ytl/Projects/_worktrees/motion-studio-dev)\n"
     },
     {
-      "name": "gallery-9",
+      "name": "gallery-10",
       "pass": true,
-      "detail": "T1,T2,T3,T4,T5,T6,T7,T8,T9"
+      "detail": "T1,T2,T3,T4,T5,T6,T7,T8,T9,T10"
     },
     {
       "name": "route:T6:帮我做一条竖屏口播卡点字幕",
@@ -50,6 +50,11 @@
       "detail": "命中「CAD/Sculta/布尔建模」信号 → T9 参数化 CAD 模板"
     },
     {
+      "name": "route:T10:Blender Cycles 摄影棚渲染",
+      "pass": true,
+      "detail": "命中「Blender/Cycles」信号 → T10 原生 Blender 模板"
+    },
+    {
       "name": "render-submit",
       "pass": true,
       "detail": "job=j001"
@@ -67,7 +72,7 @@
     {
       "name": "screenshot:ui_1440x900.png",
       "pass": true,
-      "detail": "size=253917"
+      "detail": "size=256342"
     },
     {
       "name": "tweakpane-mounted:ui_1440x900.png",
@@ -82,7 +87,7 @@
     {
       "name": "screenshot:ui_1080x760.png",
       "pass": true,
-      "detail": "size=180994"
+      "detail": "size=181503"
     },
     {
       "name": "tweakpane-mounted:ui_1080x760.png",

@@ -316,3 +316,32 @@ T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二
 ### WP8 未验证边界（如实标注）
 - 云端 Blender 真渲染未走通：云端 VM 在线实测无 Blender 且仅 ~400MB 余量（装 377MB 包有 OOM 风险，按派单不装），故云端路径止于探测+派发探针+回退；Blender 本体渲染链路未实测（本地亦无二进制）。
 - Sculta `shell()` 在带孔复杂件上自交回滚（已用例避开）；GLB 节点分组依赖导出多节点场景（`--scene` 语义），单零件脚本需自行拆名导出。
+
+
+---
+
+## WP9 收官：本机用户级 Blender 部署 + 原生渲染管线 T10（20/20 满贯，2026-12-10 完成）
+
+### 部署（免 sudo）
+- 官方版本：Blender **4.2.3 LTS** Linux x86_64（336MB，SHA256 `3a64efd1…`）经代理下载到 `~/下载/blender-tarball/`，解压至 `~/.local/opt/blender-4.2.3-linux-x64/`（1.3G），软链 `~/.local/bin/blender` → `~/.local/opt/blender`；`--background --version` 验证通过。
+- 探针帧对比（同一 GLB、640x360 单帧）：EEVEE_NEXT 首帧含启动 18.0s（后续帧 ~2.2s），Cycles 32 采样 1.75s/帧（6 线程 + OIDN）；但全长 150 帧 Cycles 在 1280x720 下实测 ~18s/帧会超时熔断（见下），EEVEE（taa 8）全长 150 帧约 190s（见性能边界）。默认引擎定为 **BLENDER_EEVEE_NEXT（taa_render_samples=8）**，Cycles 保留为可选（`params.engine`）。
+
+### 原生渲染管线（`src/engines/blender_render_scene.py` + `blender.mjs`）
+- 脚本：参数化导入 Sculta GLB → 归一化居中缩放 → 按零件名覆写 PBR 材质（阳极氧化黑铝底板 / 拉丝黄铜齿轮 / 冰蓝钢法兰）→ 三点柔光（Key/Fill/Rim Area Lights）+ 超大深色磨砂地面（120 单位）+ StudioWorld 深空底 → 环绕相机关键帧（radius 10.6→爆炸时 ≥9.5、目标 Z 0.15）+ 轴向爆炸关键帧（组中心高度错开，base_loc 在居中缩放后保存——修复此前覆盖位移的顺序 bug）→ 逐帧 PNG 交 FFmpeg 终合成（左上角标题浮层：Blender 原生光追·摄影棚渲染 + NATIVE BLENDER 4.2 LTS，Noto Sans CJK 字体无豆腐块）。
+- 适配器：`blender` 引擎在 `~/.local/bin/blender` 存在且场景声明 `glb` 时真正执行无头渲染（`--threads 6` 保护桌面、`native_timeout_s` 默认 300s 硬超时），审计 `degraded:false, engine_used:"blender-native"`；失败/超时仍自动降级 `sculta-cad`（缺 script 时补默认 `samples/sculta/t9_assembly.sculta`）。云端 `muse-vm` 路径保留（探测/派发/回退全链路不变）。
+- 性能边界（如实记录）：1280x720 EEVEE taa8 实测约 1.2–2.2s/帧，150 帧全长约 **190s**（含启动与编码），超过派单「单条 ≤90s」目标；根因是 SwiftShader 软件管线（Intel 核显 EGL 在无头环境走软件回退）+ 150 帧逐帧渲染开销，90s 目标需降分辨率/采样或真机 GPU，未达成部分如实标注，不以低画质冒充。短片段（门控测试 D 路径 0.5s）约 14s 含启动。
+
+### T10 成片（`outputs/gallery/T10_blender_native.mp4`，5s）
+- 12 项硬检查全 pass；证据 `outputs/evidence/T10_blender_native/`。亲自目检第 1/3 帧：中文标题清晰、无墙缝穿帮、齿轮齿尖不切边、爆炸三层分离、PBR 金属高光与阴影层次明确、无黑屏。
+
+### 门控四路径（`test_blender_gate.mjs` ALL PASS）
+- A 缺失二进制降级 remotion-t2（reason 容许 missing-scene-file 变体）、B 假脚本超时熔断降级、C 云端 muse-vm 探测（本轮在线 vm_id 75d880a7…，派发无产物降级 sculta-cad；云端实测家底：4 核 / 7.8GB 仅余 ~400MB / 无 GPU / Blender 未安装 / FFmpeg 8.1.2，见 WP8）、D 原生 Blender 真渲染（320x180 小尺寸，`engine_used: blender-native`，产物有效 MP4）。四路径串行总耗时约 70s。
+
+### 工作台升 10 模板
+- 路由新增 T10（Blender/Cycles/EEVEE/离线光追/摄影棚渲染信号优先于 T9）；画廊 `T1–T10`、示例芯片、Poster 映射同步；`verify_workbench_ui.mjs` 临时端口 7789 跑测 20/20 全过（截图刷新含 T10 入口与 Poster）。
+- 生产服务已重启，`curl http://127.0.0.1:7788/api/gallery` 返回 **10 模板**、首页 200。
+
+### 总检与 20/20 闭环
+- `verify_all_gallery.mjs` 升 10 片：**10/10 全绿** + timeline/blender-gate/workbench-ui 三套退出码 0（104.4s），审计报告刷新（含 T10 行）。
+- **07 Blender 状态正式升级：已验证（本机 `~/.local/opt/blender` 真渲染 T10）**，20 工具全员落位：已验证 14 项（01 规范预设落地 / 02 / 06 技法 / 08 / 09 / 10 / 11 解析火花替代 / 12 / 13 / 14 / 15 Manim / 16 Lottie / 17 Openverse / 18 librosa / 19 WhisperX / 20 FFmpeg / 07 Blender）、技法吸收 3 项（03 无 LICENSE 仅结构 / 04 / 05）、替代呈现 2 项（quarks 批渲染不可见、postprocessing 手工管线替代）、门控降级保留（云端 Blender 未装探针回退）。细节见上各 WP 节与 20 工具核验表。
+

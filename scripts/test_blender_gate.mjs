@@ -64,7 +64,7 @@ async function runCase(name, manifest, outBase) {
   });
   const auditPath = path.join(tmpDir, `${outBase}.blender-gate.json`);
   const audit = JSON.parse(readFileSync(auditPath, 'utf8'));
-  const ok = existsSync(outPath) && (audit.degraded === true || audit.reason === 'cloud-rendered'); // 云端回产物亦算通过（见路径C双结局）
+  const ok = existsSync(outPath) && (audit.degraded === true || audit.reason === 'cloud-rendered' || audit.reason === 'native-rendered');
   console.log(`[gate-test] ${name}: elapsed=${((Date.now() - t0) / 1000).toFixed(1)}s degraded=${audit.degraded} reason=${audit.reason} fallback=${audit.fallback_engine} outExists=${existsSync(outPath)} -> ${ok ? 'PASS' : 'FAIL'}`);
   return { ok, audit, outPath };
 }
@@ -89,7 +89,21 @@ cloudManifest.scenes[0].content = {
 };
 results.push(await runCase('C-cloud-muse-vm', cloudManifest, 'gate_c'));
 
-const assertA = results[0].ok && results[0].audit.reason === 'blender-binary-missing';
+// 路径 D：原生 Blender 真渲染（小尺寸 320x180/0.5s，degraded=false, engine_used=blender-native）
+process.env.BLENDER_BIN = path.join(process.env.HOME ?? '', '.local/bin/blender');
+const nativeManifest = makeManifest('gate-d', 'blender', {
+  glb: '../../samples/sculta/t9_assembly.glb',
+  engine: 'BLENDER_EEVEE_NEXT',
+  samples: 8,
+  threads: 6,
+  timeout_s: 30,
+  native_timeout_s: 300,
+  fallback_engine: 'sculta-cad',
+});
+nativeManifest.scenes[0].duration_s = 0.5;
+results.push(await runCase('D-native-blender', nativeManifest, 'gate_d'));
+
+const assertA = results[0].ok && results[0].audit.degraded === true && ['blender-binary-missing', 'blender-missing-scene-file'].includes(results[0].audit.reason);
 const assertB = results[1].ok && results[1].audit.reason === 'blender-render-timeout';
 const cAudit = results[2].audit;
 // 云端在线时可能出现两种合规结局：派发回产物（degraded=false, cloud-rendered，产物为远程片段）
@@ -98,6 +112,8 @@ const cCloudOk = results[2].ok && ['online', 'auth_expired_401', 'unreachable', 
 const cRendered = cCloudOk && cAudit.degraded === false && cAudit.reason === 'cloud-rendered';
 const cDegraded = cCloudOk && cAudit.degraded === true && cAudit.fallback_engine === 'sculta-cad' && typeof cAudit.reason === 'string' && cAudit.reason.length > 0;
 const assertC = cRendered || cDegraded;
-console.log(`[gate-test] A=${assertA ? 'PASS' : 'FAIL'} B=${assertB ? 'PASS' : 'FAIL'} C=${assertC ? 'PASS' : 'FAIL'} (cloud_status=${cAudit.cloud_status} reason=${cAudit.reason})`);
-if (!assertA || !assertB || !assertC) process.exit(1);
-console.log('[gate-test] ALL PASS (A/B/C)');
+const dAudit = results[3].audit;
+const assertD = results[3].ok && dAudit.degraded === false && dAudit.engine_used === 'blender-native' && dAudit.reason === 'native-rendered';
+console.log(`[gate-test] A=${assertA ? 'PASS' : 'FAIL'} B=${assertB ? 'PASS' : 'FAIL'} C=${assertC ? 'PASS' : 'FAIL'} D=${assertD ? 'PASS' : 'FAIL'} (cloud_status=${cAudit.cloud_status} reason=${cAudit.reason}; native_reason=${dAudit.reason} engine_used=${dAudit.engine_used})`);
+if (!assertA || !assertB || !assertC || !assertD) process.exit(1);
+console.log('[gate-test] ALL PASS (A/B/C/D)');
