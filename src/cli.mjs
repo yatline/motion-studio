@@ -72,10 +72,32 @@ async function resolveBgm({ manifest, workDir, totalS }) {
   return { path: p, kind: 'none' };
 }
 
+function forensicsCommand(args) {
+  const input = args[0];
+  const outIdx = args.indexOf('--out-dir');
+  const outDir = outIdx >= 0 ? args[outIdx + 1] : null;
+  if (!input || !outDir) {
+    console.error('用法: node src/cli.mjs forensics <input.mp4> --out-dir <pack_dir>');
+    process.exit(2);
+  }
+  const py = path.join(ROOT, '.venv/bin/python');
+  const script = path.join(ROOT, 'scripts/forensics_video.py');
+  const r = spawnSync(py, [script, path.resolve(input), '--out-dir', path.resolve(outDir)], {
+    stdio: 'inherit',
+    env: { ...process.env, PATH: `${path.join(ROOT, 'bin')}:${process.env.PATH ?? ''}` },
+  });
+  process.exit(r.status ?? 1);
+}
+
 async function main() {
   const argv = process.argv.slice(2);
+  if (argv[0] === 'forensics') {
+    forensicsCommand(argv.slice(1));
+    return;
+  }
   if (argv[0] !== 'render' || !argv[1] || argv.includes('--help')) {
     console.error('用法: node src/cli.mjs render <manifest.json> --out <output.mp4>');
+    console.error('      node src/cli.mjs forensics <input.mp4> --out-dir <pack_dir>');
     process.exit(argv[0] === 'render' ? 0 : 2);
   }
   const manifestPath = path.resolve(argv[1]);

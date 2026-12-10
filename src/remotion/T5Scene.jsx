@@ -60,9 +60,9 @@ function buildScene(seed) {
 const TOUR = [
   [0, 2.05, 0, 60],
   [45, 2.05, 0, 60],
-  [80, 1.5, 60, 10],
-  [110, 1.08, 0, -10],
-  [150, 1.0, 0, 0],
+  [80, 1.35, 60, 6],
+  [110, 0.95, 0, -34],
+  [150, 0.88, 0, -42],
 ];
 
 function tourAt(frame) {
@@ -90,6 +90,7 @@ export const T5Scene = (props) => {
   const focusY = -hero.center[1] * 1.0;
   const focusBlend = interpolate(frame, [45, 110], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const transform = `translate(${cx + tx + focusX * focusBlend} ${cy + ty + focusY * focusBlend}) scale(${scale})`;
+  const chipP = interpolate(frame, [104, 126], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const sunP = interpolate(frame, [18, 58], [0, 1], { easing: Easing.bezier(0, 0, 0.2, 1), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const captionP = interpolate(frame, [112, 136], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
@@ -123,6 +124,10 @@ export const T5Scene = (props) => {
           {edges.map((e) => renderPath(e, false))}
         </g>
       </svg>
+      <div style={{ position: 'absolute', top: 44, left: 56, opacity: chipP }}>
+        <div style={{ color: theme.muted, fontSize: 17, letterSpacing: '0.34em' }}>MOTION STUDY</div>
+        <div style={{ color: theme.fg, fontSize: 30, fontWeight: 800, marginTop: 6 }}>等距线条 · 单线描绘</div>
+      </div>
       <div style={{ position: 'absolute', left: 56, bottom: 48, opacity: captionP }}>
         <div style={{ color: theme.muted, fontSize: 21, letterSpacing: '0.34em' }}>FIG. 05 — ISOMETRIC LINE STUDY</div>
         <div style={{ color: theme.fg, fontSize: 34, fontWeight: 700, marginTop: 10 }}>{props.caption ?? '等距线条 · 单线描绘'}</div>

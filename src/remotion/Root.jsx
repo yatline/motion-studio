@@ -6,6 +6,7 @@ import { T2Scene } from './T2Scene.jsx';
 import { T3Scene } from './T3Scene.jsx';
 import { T5Scene } from './T5Scene.jsx';
 import { T8Scene } from './T8Scene.jsx';
+import { T7Scene } from './T7Scene.jsx';
 
 export const Root = () => {
   return (
@@ -56,6 +57,7 @@ export const Root = () => {
     <Composition id="T3Scene" component={T3Scene} durationInFrames={150} fps={30} width={1280} height={720} defaultProps={{ theme: { bg: '#07090E', fg: '#F2F4F8', muted: '#9AA3B2', accent: '#5B8CFF', accent2: '#F0B24A' }, title: '真实碰撞 · 粒子辉光', usePostfx: true }} />
     <Composition id="T5Scene" component={T5Scene} durationInFrames={150} fps={30} width={1280} height={720} defaultProps={{ theme: { bg: '#0B0E14', fg: '#F2F4F8', muted: '#9AA3B2', accent: '#5B8CFF', accent2: '#F0B24A' }, seed: 7, caption: '等距线条 · 单线描绘' }} />
     <Composition id="T8Scene" component={T8Scene} durationInFrames={150} fps={30} width={1280} height={720} defaultProps={{}} />
+    <Composition id="T7Scene" component={T7Scene} durationInFrames={180} fps={30} width={1280} height={720} defaultProps={{ theme: { bg: '#0B0E14', fg: '#F2F4F8', muted: '#9AA3B2', accent: '#5B8CFF', accent2: '#F0B24A' }, title: '机器取证 · 分镜拆解', shots: [], beat_times: [], accent_times: [], promptLines: [], bpm: null, mediaLine: '', cutLine: '', footNote: '' }} />
     </>
   );
 };

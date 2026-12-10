@@ -1,0 +1,117 @@
+{
+  "video": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/gallery/T7_reference_forensics.mp4",
+  "ffmpeg": "/home/ytl/Projects/_worktrees/motion-studio-dev/bin/ffmpeg",
+  "ffprobe": "/home/ytl/Projects/_worktrees/motion-studio-dev/bin/ffprobe",
+  "video_stream": {
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "pix_fmt": "yuv420p"
+  },
+  "audio_stream": {
+    "codec": "aac",
+    "sample_rate": "44100",
+    "channels": 2
+  },
+  "duration_s": 6.0,
+  "size_bytes": 1045208,
+  "loudness": {
+    "mean_volume_db": -16.5,
+    "max_volume_db": -1.5
+  },
+  "frames": [
+    "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_01_t0.75s.png",
+    "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_02_t2.25s.png",
+    "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_03_t3.75s.png",
+    "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_04_t5.25s.png"
+  ],
+  "frame_stats": [
+    {
+      "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_01_t0.75s.png",
+      "mean": 31.85,
+      "stddev": 30.02
+    },
+    {
+      "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_02_t2.25s.png",
+      "mean": 31.81,
+      "stddev": 30.11
+    },
+    {
+      "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_03_t3.75s.png",
+      "mean": 33.83,
+      "stddev": 32.76
+    },
+    {
+      "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T7_reference_forensics/frame_04_t5.25s.png",
+      "mean": 33.84,
+      "stddev": 32.82
+    }
+  ],
+  "max_adjacent_frame_diff": 10.55,
+  "allow_static": false,
+  "decode_stderr_tail": "",
+  "checks": [
+    {
+      "name": "has_video_stream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "width",
+      "pass": true,
+      "detail": "actual=1280 expected=1280"
+    },
+    {
+      "name": "height",
+      "pass": true,
+      "detail": "actual=720 expected=720"
+    },
+    {
+      "name": "fps_positive",
+      "pass": true,
+      "detail": "fps=30.0"
+    },
+    {
+      "name": "duration",
+      "pass": true,
+      "detail": "actual=6.000s expected=6.0±0.35"
+    },
+    {
+      "name": "has_audio_stream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full_decode",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "loudness_parsed",
+      "pass": true,
+      "detail": "{\"mean_volume_db\": -16.5, \"max_volume_db\": -1.5}"
+    },
+    {
+      "name": "loudness_not_silent",
+      "pass": true,
+      "detail": "mean=-16.5dB"
+    },
+    {
+      "name": "frames_extracted",
+      "pass": true,
+      "detail": "4/4"
+    },
+    {
+      "name": "frames_not_blank",
+      "pass": true,
+      "detail": "min_stddev=30.02 threshold=3.0 (全黑/纯色帧 stddev≈0)"
+    },
+    {
+      "name": "frames_have_motion",
+      "pass": true,
+      "detail": "max_adjacent_diff=10.55 threshold=1.0 diffs=[5.61, 10.55, 3.72]"
+    }
+  ],
+  "ok": true
+}

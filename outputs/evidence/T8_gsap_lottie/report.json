@@ -15,7 +15,7 @@
     "channels": 2
   },
   "duration_s": 5.05,
-  "size_bytes": 387692,
+  "size_bytes": 367351,
   "loudness": {
     "mean_volume_db": -17.0,
     "max_volume_db": -1.4
@@ -29,26 +29,26 @@
   "frame_stats": [
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T8_gsap_lottie/frame_01_t0.63s.png",
-      "mean": 24.25,
-      "stddev": 20.35
+      "mean": 24.19,
+      "stddev": 19.52
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T8_gsap_lottie/frame_02_t1.89s.png",
-      "mean": 28.63,
-      "stddev": 29.84
+      "mean": 28.39,
+      "stddev": 28.6
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T8_gsap_lottie/frame_03_t3.16s.png",
-      "mean": 31.73,
-      "stddev": 36.27
+      "mean": 31.21,
+      "stddev": 34.68
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T8_gsap_lottie/frame_04_t4.42s.png",
-      "mean": 31.14,
-      "stddev": 35.65
+      "mean": 30.73,
+      "stddev": 34.19
     }
   ],
-  "max_adjacent_frame_diff": 6.095,
+  "max_adjacent_frame_diff": 5.518,
   "allow_static": false,
   "decode_stderr_tail": "",
   "checks": [
@@ -105,12 +105,12 @@
     {
       "name": "frames_not_blank",
       "pass": true,
-      "detail": "min_stddev=20.35 threshold=3.0 (全黑/纯色帧 stddev≈0)"
+      "detail": "min_stddev=19.52 threshold=3.0 (全黑/纯色帧 stddev≈0)"
     },
     {
       "name": "frames_have_motion",
       "pass": true,
-      "detail": "max_adjacent_diff=6.095 threshold=1.0 diffs=[6.1, 4.19, 1.75]"
+      "detail": "max_adjacent_diff=5.518 threshold=1.0 diffs=[5.52, 3.7, 1.44]"
     }
   ],
   "ok": true

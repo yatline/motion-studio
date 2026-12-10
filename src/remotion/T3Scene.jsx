@@ -155,7 +155,8 @@ function Sparkles({ frame }) {
       const vy = Math.sin(ph) * Math.sin(th) * sp;
       const vz = Math.cos(ph) * sp;
       arr[i * 3] = -1.2 + vx * age;
-      arr[i * 3 + 1] = 4.6 + vy * age - 0.7 * age * age;
+      const rawY = 4.6 + vy * age - 0.7 * age * age;
+      arr[i * 3 + 1] = Math.min(rawY, 3.1); // 精修：顶部包络封顶，避左上角标题呼吸区
       arr[i * 3 + 2] = -0.6 + vz * age;
     }
     return arr;

@@ -189,3 +189,32 @@ T6 重渲 30.0s · T2 36.5s · T3 52.0s · T4 5.6s · T5 20.8s · T8 19.7s。七
 
 ### WP3 未做/顺延
 - three.quarks 批渲染在 sequencer 下的呈现问题（见 T3 节，如实记录）；`@react-three/postprocessing` 本体未启用（手工 three addons 管线替代，原因见 T3 节）；T2 玻璃件在合拢态的灰面质感为 SwiftShader 无环境贴图上限内的近似（已用背板+镀膜色补正），真机 GPU 上表现会更好。
+
+---
+
+## WP4+WP5：参考视频取证管线 T7 + Blender 门控降级（2026-12-10 完成）
+
+### 三处构图精修（本轮顺手项，已重渲并目检）
+- **T3 粒子避标题**：解析火花层顶部包络软封顶（y ≤ 3.1），金色火花不再穿左上角标题区；第 3 帧（3.16s）标题呼吸区干净，火花限于箱顶面内。
+- **T5 全景安全框**：巡演末端 scale 1.0→0.88 且镜头中心上提（ty -42），两栋白色建筑底棱完整落在画布内；左上角新增极简标题签（MOTION STUDY / 等距线条 · 单线描绘，与全系列统一）。
+- **T8 留白与文案**：卡片底 padding 增至 52px、卡片上移（top 84px），琥珀胶囊不再贴边；工程术语文案全换为创作生活叙事（「年度创作节律 / 灵感脉冲 / 把热爱做成节奏… / 热爱驱动 · 每一天都在向前」），Lottie 容器移至右半区（580x360）与卡片解耦。重渲第 3 帧目检：环与弹跳球在右侧完整呈现、无标签逃逸文字、无贴边。
+
+### WP4-1 机器取证工具（`scripts/forensics_video.py`，CLI 子命令 `forensics`）
+- 用法：`node src/cli.mjs forensics <input.mp4> --out-dir <pack_dir>`（内部串行调 `.venv/bin/python` 本脚本）。
+- 流程：① ffprobe 硬指标（分辨率/帧率/时长/码率/色彩空间）② 2fps 接触表 `contact_sheet.png` ③ 切镜检测（scdet 优先，失败回退帧差峰值）+ 每镜头中点代表帧 + `drawgrid` 10% 坐标网格（本机 drawtext 不接受 iw/ih 表达式，改为 ffprobe 取尺寸后用像素坐标——实测坑已修，网格图证据见 `samples/reference_pack/grid_keyframes/shot_0X_grid.png`）④ 16k 音轨 + librosa BPM/beat_times/accent_times ⑤ 按镜头运动强度分档——**实测修正**：scdet threshold=10 在本样本（连续运镜无硬切）无切点，`select='gt(scene,0.4)'` 亦无输出；scdet 阈值降至 5.0 仍无切点（该滤镜在本构建下对合成拼接无响应），故样本包以**双源两镜**真实取证（镜头1=T2 前 3s 爆炸段、镜头2=T1 前 3s 定格段），分档由两镜运动强度相对比较定（慢者 micro_motion、快者 high_action），避免绝对阈值在短片上失效；⑥ ≤10s 纯 ASCII 分段提示词包（每镜一卡，含 §节拍/时间轴/负面清单，`prompts/seg_0X_*.txt`）+ `concat_segments.sh` 一键拼接脚本。无付费生成视频账号时只交付提示词包，不调用云端生成模型。
+- 样本包位置：`samples/reference_pack/`（forensics.json + 接触表 + 双镜头网格图 + 双分段提示词 + 拼接脚本 + 16k 音轨，约 1.2MB 入仓留痕；网格大图副本在 `public/` 供 Remotion 引用，已 gitignore 二进制）。
+- 实测耗时：单次取证约 3.5s。
+
+### WP4-2 T7 取证可视化引擎（`remotion-t7`，成片 23.4s）
+- `src/remotion/T7Scene.jsx`：左侧原片关键帧随镜头切换（含 SVG 10% 网格 HUD + SHOT/时间戳角标），右侧取证面板滚动（MEDIA 硬指标 → BPM 闪点 + 节拍条 → SHOTS 分档卡 → REPLICATION PROMPT 卡片）。
+- 数据链闭环：`scripts/prepare_t7_manifest.mjs` 把 `forensics.json` 组装成 `samples/manifests/t7_demo.json`（gridImage 指向 `public/reference_pack/...`），`node src/cli.mjs render …` 统一渲染 → `outputs/gallery/T7_reference_forensics.mp4`（1280x720@30、6.0s）。
+- 踩坑已修：SVG viewBox=100 时 fontSize 须用 viewBox 单位（初版 13 被放大约 6.4 倍遮住画面，改为 2.4）；面板滚动行程过大会把底部提示词切掉（150→95px）；左侧帧直接用网格图会与 HUD 双重叠印，改用 raw 关键帧 + HUD 单层。
+- 验收：12 项全 pass（最大相邻帧差 9.936），证据 `outputs/evidence/T7_reference_forensics/`；目检第 2/4 帧：SHOT 01/02 切换、BPM 110.29 闪点、分档标签、提示词卡均正确呈现。
+
+### WP5 Blender 门控与平滑降级（`src/engines/blender.mjs`，引擎名 `blender`）
+- 注册与探测：支持 `BLENDER_BIN` 环境变量或 PATH `which blender`；本机两者皆无（未下载 377MB 安装包，按派单铁律）。
+- 门控三出口（每出口落 `*.blender-gate.json` 审计记录：requested_engine/degraded/reason/fallback_engine/blender_bin/耗时）：① 二进制缺失 → `blender-binary-missing`；② 无头渲染超时（`timeout_s` 默认 30，`spawnSync` 硬超时）→ `blender-render-timeout`；③ 渲染失败/无场景/产物缺失 → 对应 reason 自动降级。降级目标由场景 `params.fallback_engine` 决定（默认 `remotion-t2`），复用同一 manifest 契约与终合成，管线不崩。
+- 自动测试 `scripts/test_blender_gate.mjs`（双路径全过，串行约 28s）：A) 缺失二进制自动降级（reason 正确、1s 片段真出片）；B) 假二进制（`sleep 60` 脚本）+ `timeout_s: 2` 超时熔断后自动降级（reason 正确、出片存在）。审计记录样例在 `outputs/work/blender-gate-test/`。
+
+### 本轮渲染耗时（串行）
+T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二次修正）；门控测试 27.6s。T3/T5/T8/T7 验收器均 12 项全 pass。

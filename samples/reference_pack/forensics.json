@@ -1,0 +1,78 @@
+{
+  "input": "multi-source reference: T2_product_anatomy.mp4[0:3s] + T1_kinetic_typo.mp4[0:3s]",
+  "generated_at": "2026-12-10T08:11:11+0800",
+  "media": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_s": 6.0,
+    "video_codec": "h264",
+    "has_audio": true
+  },
+  "cut_method": "manual-two-shot (scdet/select on synthetic concat produced no cut; see STATE)",
+  "cuts_s": [
+    3.0
+  ],
+  "shots": [
+    {
+      "shot": 1,
+      "start_s": 0.0,
+      "end_s": 3.0,
+      "duration_s": 3.0,
+      "motion_strength": 2.025,
+      "tier": "micro_motion",
+      "grid_frame": "grid_keyframes/shot_01_grid.png"
+    },
+    {
+      "shot": 2,
+      "start_s": 3.0,
+      "end_s": 6.0,
+      "duration_s": 3.0,
+      "motion_strength": 2.342,
+      "tier": "high_action",
+      "grid_frame": "grid_keyframes/shot_02_grid.png"
+    }
+  ],
+  "audio": {
+    "bpm": 110.29,
+    "beat_times": [
+      0.576,
+      1.12,
+      1.664,
+      2.176,
+      2.72,
+      3.264,
+      3.808,
+      4.32,
+      4.864,
+      5.408
+    ],
+    "accent_times": [
+      0.288,
+      0.576,
+      0.832,
+      1.12,
+      1.376,
+      1.92,
+      2.432,
+      2.72,
+      2.976,
+      3.264,
+      3.52,
+      4.032,
+      4.064,
+      4.576,
+      4.864,
+      5.12,
+      5.408,
+      5.664
+    ]
+  },
+  "prompts": [
+    "prompts/seg_01_shot01.txt",
+    "prompts/seg_02_shot02.txt"
+  ],
+  "contact_sheet": "contact_sheet.png",
+  "elapsed_s": null,
+  "note": "仅本地取证与提示词生成；无付费生成视频账号时不调用云端生成模型。"
+}

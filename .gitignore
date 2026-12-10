@@ -16,3 +16,4 @@ outputs/work/
 outputs/cache/openverse/*.mp3
 outputs/cache/openverse/*.ogg
 outputs/cache/openverse/*.wav
+public/reference_pack/grid_keyframes/*.png

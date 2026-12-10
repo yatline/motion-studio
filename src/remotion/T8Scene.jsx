@@ -68,18 +68,18 @@ function buildLottieData() {
 }
 
 const CARD_HTML = `
-  <div class="t8-card" style="position:absolute;left:72px;top:110px;width:520px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:36px;padding:46px 48px;box-shadow:0 30px 80px rgba(0,0,0,0.45);">
-    <div class="t8-kicker" style="color:#5B8CFF;font-size:21px;font-weight:700;letter-spacing:0.38em;">MOTION REPORT</div>
-    <div class="t8-title" style="color:#F2F4F8;font-size:64px;font-weight:800;line-height:1.15;margin-top:18px;">动效合成台</div>
-    <div class="t8-sub" style="color:#9AA3B2;font-size:26px;margin-top:14px;line-height:1.5;">GSAP 时间轴编排 × Lottie 矢量层<br/>逐帧确定性渲染 · 无实时计时依赖</div>
+  <div class="t8-card" style="position:absolute;left:72px;top:84px;width:520px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:36px;padding:42px 48px 52px;box-shadow:0 30px 80px rgba(0,0,0,0.45);">
+    <div class="t8-kicker" style="color:#5B8CFF;font-size:21px;font-weight:700;letter-spacing:0.38em;">年度创作节律</div>
+    <div class="t8-title" style="color:#F2F4F8;font-size:64px;font-weight:800;line-height:1.15;margin-top:18px;">灵感脉冲</div>
+    <div class="t8-sub" style="color:#9AA3B2;font-size:26px;margin-top:14px;line-height:1.5;">把热爱做成节奏，把日常过成作品<br/>灵感来时认真记录，疲惫时安静蓄力</div>
     <div style="margin-top:38px;display:flex;flex-direction:column;gap:18px;">
-      <div><div style="color:#9AA3B2;font-size:20px;margin-bottom:8px;">时间轴驱动 TIMELINE</div><div class="t8-barwrap" style="height:14px;border-radius:7px;background:rgba(255,255,255,0.08);overflow:hidden;"><div class="t8-bar" style="height:100%;width:100%;background:#5B8CFF;border-radius:7px;transform-origin:left;"></div></div></div>
-      <div><div style="color:#9AA3B2;font-size:20px;margin-bottom:8px;">矢量层 VECTOR</div><div class="t8-barwrap" style="height:14px;border-radius:7px;background:rgba(255,255,255,0.08);overflow:hidden;"><div class="t8-bar" style="height:100%;width:100%;background:#F0B24A;border-radius:7px;transform-origin:left;"></div></div></div>
-      <div><div style="color:#9AA3B2;font-size:20px;margin-bottom:8px;">确定性 DETERMINISTIC</div><div class="t8-barwrap" style="height:14px;border-radius:7px;background:rgba(255,255,255,0.08);overflow:hidden;"><div class="t8-bar" style="height:100%;width:100%;background:#7FE0C3;border-radius:7px;transform-origin:left;"></div></div></div>
+      <div><div style="color:#9AA3B2;font-size:20px;margin-bottom:8px;">创作投入 CREATION</div><div class="t8-barwrap" style="height:14px;border-radius:7px;background:rgba(255,255,255,0.08);overflow:hidden;"><div class="t8-bar" style="height:100%;width:100%;background:#5B8CFF;border-radius:7px;transform-origin:left;"></div></div></div>
+      <div><div style="color:#9AA3B2;font-size:20px;margin-bottom:8px;">灵感响应 INSPIRATION</div><div class="t8-barwrap" style="height:14px;border-radius:7px;background:rgba(255,255,255,0.08);overflow:hidden;"><div class="t8-bar" style="height:100%;width:100%;background:#F0B24A;border-radius:7px;transform-origin:left;"></div></div></div>
+      <div><div style="color:#9AA3B2;font-size:20px;margin-bottom:8px;">持续输出 CONSISTENCY</div><div class="t8-barwrap" style="height:14px;border-radius:7px;background:rgba(255,255,255,0.08);overflow:hidden;"><div class="t8-bar" style="height:100%;width:100%;background:#7FE0C3;border-radius:7px;transform-origin:left;"></div></div></div>
     </div>
-    <div class="t8-badge" style="display:inline-block;margin-top:40px;background:#F0B24A;color:#14100A;font-size:24px;font-weight:800;border-radius:999px;padding:12px 26px;">逐帧步进 · FRAME-STEPPED</div>
+    <div class="t8-badge" style="display:inline-block;margin-top:40px;background:#F0B24A;color:#14100A;font-size:24px;font-weight:800;border-radius:999px;padding:12px 26px;">热爱驱动 · 每一天都在向前</div>
   </div>
-  <div class="t8-lottie" style="position:absolute;right:36px;top:150px;width:640px;height:420px;"></div>
+  <div class="t8-lottie" style="position:absolute;right:24px;top:190px;width:580px;height:360px;z-index:1;"></div>
 `;
 
 export const T8Scene = (props) => {

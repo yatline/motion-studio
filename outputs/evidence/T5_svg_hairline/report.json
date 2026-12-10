@@ -15,7 +15,7 @@
     "channels": 2
   },
   "duration_s": 5.05,
-  "size_bytes": 1793428,
+  "size_bytes": 1752885,
   "loudness": {
     "mean_volume_db": -19.9,
     "max_volume_db": -1.5
@@ -34,21 +34,21 @@
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T5_svg_hairline/frame_02_t1.89s.png",
-      "mean": 27.15,
-      "stddev": 30.22
+      "mean": 26.65,
+      "stddev": 29.02
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T5_svg_hairline/frame_03_t3.16s.png",
-      "mean": 27.01,
-      "stddev": 29.16
+      "mean": 24.96,
+      "stddev": 25.65
     },
     {
       "frame": "/home/ytl/Projects/_worktrees/motion-studio-dev/outputs/evidence/T5_svg_hairline/frame_04_t4.42s.png",
-      "mean": 25.73,
-      "stddev": 26.74
+      "mean": 24.77,
+      "stddev": 25.4
     }
   ],
-  "max_adjacent_frame_diff": 18.439,
+  "max_adjacent_frame_diff": 15.937,
   "allow_static": false,
   "decode_stderr_tail": "",
   "checks": [
@@ -110,7 +110,7 @@
     {
       "name": "frames_have_motion",
       "pass": true,
-      "detail": "max_adjacent_diff=18.439 threshold=1.0 diffs=[12.89, 18.44, 15.63]"
+      "detail": "max_adjacent_diff=15.937 threshold=1.0 diffs=[12.65, 15.94, 13.66]"
     }
   ],
   "ok": true
