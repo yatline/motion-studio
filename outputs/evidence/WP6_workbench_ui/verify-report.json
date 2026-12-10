@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T12:20:26.502Z",
+  "generated_at": "2026-12-10T12:27:11.570Z",
   "base": "http://127.0.0.1:7789",
   "passed": 49,
   "total": 49,
@@ -77,7 +77,7 @@
     {
       "name": "screenshot:ui_1440x900.png",
       "pass": true,
-      "detail": "size=225798"
+      "detail": "size=225921"
     },
     {
       "name": "tweakpane-mounted:ui_1440x900.png",
@@ -107,7 +107,7 @@
     {
       "name": "screenshot:ui_1080x760.png",
       "pass": true,
-      "detail": "size=157410"
+      "detail": "size=157464"
     },
     {
       "name": "tweakpane-mounted:ui_1080x760.png",
@@ -232,12 +232,12 @@
     {
       "name": "forensics-upload-ok",
       "pass": true,
-      "detail": "status=200 publicBase=uploads/pack_1796905223587"
+      "detail": "status=200 publicBase=uploads/pack_1796905628583"
     },
     {
       "name": "forensics-frames-landed",
       "pass": true,
-      "detail": "/home/ytl/Projects/_worktrees/motion-studio-dev/public/uploads/pack_1796905223587/grid_keyframes/shot_01_grid.png"
+      "detail": "/home/ytl/Projects/_worktrees/motion-studio-dev/public/uploads/pack_1796905628583/grid_keyframes/shot_01_grid.png"
     },
     {
       "name": "vendor-tweakpane",

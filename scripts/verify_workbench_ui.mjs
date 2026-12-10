@@ -2,7 +2,7 @@
 // WP6 端到端验收：拉起服务 → API 断言 → 轻量渲染走队列+自动质检 → 无头 Chrome 双尺寸截图。
 // 串行执行；结束时干净关闭自启服务进程（仅杀本脚本启动的 PID）。
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -191,6 +191,15 @@ try {
     if (frData.publicBase) {
       const kf = path.join(ROOT, 'public', frData.publicBase, 'grid_keyframes', 'shot_01_grid.png');
       assert('forensics-frames-landed', existsSync(kf), kf);
+      const packId = path.basename(frData.publicBase);
+      rmSync(path.join(ROOT, 'public', frData.publicBase), { recursive: true, force: true });
+      rmSync(path.join(ROOT, 'outputs/cache/web-uploads', packId), { recursive: true, force: true });
+      // 测试上传源文件一并清理（更早轮次残留亦清）
+      for (const f of readdirSync(path.join(ROOT, 'outputs/cache/web-uploads'))) {
+        if (/test_tone_2s\.mp4$/.test(f) || f.startsWith('pack_')) {
+          rmSync(path.join(ROOT, 'outputs/cache/web-uploads', f), { recursive: true, force: true });
+        }
+      }
     }
   } catch (e) {
     assert('forensics-upload-ok', false, String(e?.message ?? e).slice(0, 200));

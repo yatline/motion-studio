@@ -52,8 +52,12 @@ export function ensureBundle(bundleDir) {
     const cachedDir = path.join(CACHE_ROOT, hash);
     const cachedBundleJs = path.join(cachedDir, 'bundle.js');
     if (existsSync(cachedBundleJs)) {
-      // 命中：拷到本次 bundleDir（force:false 保护本次预写入的动态 GLB 不被旧缓存覆写）
-      cpSync(cachedDir, bundleDir, { recursive: true, force: false });
+      // 命中：刷新 bundle.js/chunks 到当前 hash（force:true），但 filter 保护预写入的动态 GLB 不被覆写
+      cpSync(cachedDir, bundleDir, {
+        recursive: true,
+        force: true,
+        filter: (src) => !/^sculta_.*\.glb$/.test(path.basename(src)),
+      });
       // 同步仓库 ROOT/public 最新静态资产（如刚取证的新关键帧），同样不覆盖已存在动态文件
       const rootPublic = path.join(ROOT, 'public');
       if (existsSync(rootPublic)) {

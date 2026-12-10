@@ -396,3 +396,10 @@ T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二
 - **T10 阴影单帧探针**：新增 `scene.eevee.shadow_resolution_scale=0.75`（守卫式设置）；3 帧探针渲染通畅，金属噪点目检与现行 taa2 无显著差异变化，故保持现行 86.6s 成片不变（未盲目重渲）；结论记入本节，不以低画质冒充提质。
 - **总检**：`verify_all_gallery` 10/10 + timeline/blender-gate(A/B/C/D)/workbench-ui(49/49 含 HEAD/poster匹配/1080防越界/T9编译闭环/上传取证落盘）全绿，115.4s；生产 7788 已重启验 10 模板 + HEAD/Range 正常。
 
+
+### WP15 封版微修（总监工派单，2026-12-10 完成）
+- **缓存跨 hash 刷新**：命中恢复改 `force:true` + filter 跳过 `sculta_*.glb`，旧 `bundle.js` 必被新 hash 刷新而预写 GLB 仍保留；`test_timeline` 探针双断言（STALE 被刷新、MARKER 保留）通过。
+- **验收清理**：`verify_workbench_ui` 上传取证断言后删除本次 `public/<publicBase>`、`outputs/cache/web-uploads/<packId>` 与测试源文件（并清历史轮次残留），复跑后两目录为空。
+- **队列日志清爽**：`cli.mjs` 新增 `MOTION_QUIET_REPORT=1` 精炼摘要模式（磁盘 `build-report.json` 照常落盘），`workbench.mjs` 渲染时注入该环境变量；UI 右下日志目检无多行 JSON 碎片，仅人类可读阶段行。
+- 本轮无视频重渲；`verify_all_gallery` 10/10 + timeline/blender-gate/workbench-ui 全绿（以本次复跑为准），生产已重启确认 10 模板。**WP10–WP15 优化循环全量收敛封版，停机待命**（新需求方向再启新轮）。
+

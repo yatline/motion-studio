@@ -39,9 +39,12 @@ assert.equal(srtTimeRef(3661.25), '01:01:01,250');
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'wp14-bundle-'));
   mkdirSync(path.join(tmp, 'public'), { recursive: true });
   writeFileSync(path.join(tmp, 'public/sculta_probe.glb'), 'MARKER-WP14');
+  writeFileSync(path.join(tmp, 'bundle.js'), 'STALE');
   await ensureBundle(tmp);
   const after = rf(path.join(tmp, 'public/sculta_probe.glb'), 'utf8');
   assert.equal(after, 'MARKER-WP14');
+  const bundleAfter = rf(path.join(tmp, 'bundle.js'), 'utf8');
+  assert.notEqual(bundleAfter, 'STALE'); // WP15: 旧 bundle.js 必须被新 hash 刷新
   console.log('bundle-cache overwrite-guard PASS');
 }
 console.log('timeline self-test PASS');

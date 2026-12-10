@@ -167,7 +167,7 @@ async function runJob(job) {
   writeFileSync(manifestPath, JSON.stringify(job.manifest, null, 2), 'utf8');
   const outRel = `web_${job.id}_${job.template}.mp4`;
   const outPath = path.join(GALLERY_DIR, outRel);
-  const render = await runChild(job, process.execPath, ['src/cli.mjs', 'render', manifestPath, '--out', outPath]);
+  const render = await runChild(job, process.execPath, ['src/cli.mjs', 'render', manifestPath, '--out', outPath], { env: { ...process.env, MOTION_QUIET_REPORT: '1' } });
   job.render_ms = render.ms;
   if (render.code !== 0) {
     job.status = 'failed';

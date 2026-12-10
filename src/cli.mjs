@@ -255,7 +255,11 @@ async function main() {
     elapsed_ms: Date.now() - started,
   };
   writeFileSync(path.join(workDir, 'build-report.json'), JSON.stringify(report, null, 2), 'utf8');
-  console.log(JSON.stringify(report, null, 2));
+  if (process.env.MOTION_QUIET_REPORT === '1') {
+    console.log(`[cli] done out=${outPath} elapsed=${(report.elapsed_ms / 1000).toFixed(1)}s`);
+  } else {
+    console.log(JSON.stringify(report, null, 2));
+  }
 }
 
 main().catch((err) => {
