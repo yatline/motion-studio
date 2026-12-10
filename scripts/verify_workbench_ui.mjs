@@ -130,7 +130,13 @@ try {
       await page.type('#promptInput', '竖屏口播卡点字幕');
       await page.click('#routeBtn');
       await page.waitForSelector('.tp-rotv', { timeout: 15000 }).catch(() => {});
-      await new Promise((r) => setTimeout(r, 1800));
+      // poster 须真实呈现：等待图片解码完成（video poster 解码后首帧绘制）
+      await page.waitForFunction(() => {
+        const v = document.getElementById('previewVideo');
+        const poster = v?.getAttribute('poster');
+        return !!poster;
+      }, { timeout: 10000 }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 2600));
       const hasPane = await page.evaluate(() => !!document.querySelector('.tp-rotv') || !!document.querySelector('[class*="tp-"]'));
       const out = path.join(EVIDENCE, shot.name);
       await page.screenshot({ path: out });

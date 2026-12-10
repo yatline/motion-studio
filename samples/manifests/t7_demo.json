@@ -81,7 +81,7 @@
             "end_s": 3,
             "tier": "micro_motion",
             "motion_strength": 2.025,
-            "gridImage": "reference_pack/grid_keyframes/shot_01_raw.png"
+            "gridImage": "reference_pack/grid_keyframes/shot_01_grid.png"
           },
           {
             "shot": 2,
@@ -89,7 +89,7 @@
             "end_s": 6,
             "tier": "high_action",
             "motion_strength": 2.342,
-            "gridImage": "reference_pack/grid_keyframes/shot_02_raw.png"
+            "gridImage": "reference_pack/grid_keyframes/shot_02_grid.png"
           }
         ],
         "beat_times": [
@@ -126,15 +126,30 @@
         ],
         "bpm": 110.29,
         "mediaLine": "1280x720 · 30fps · 6s · h264",
-        "cutLine": "切镜点 3.0s（manual-two-shot (scdet/select on synthetic concat produced no cut; see STATE)）",
+        "cutLine": "切镜点 3.0s",
         "promptLines": [
           "【seg_01】micro_motion · 微生理档（近景微表情/一镜到底）",
           "严格以上传首帧 segments/seg_01_first_frame.png 作为第 0 帧（纯 ASCII 文件名，图在前文在后），",
           "保持人物、服装、场景、构图与曝光一致。",
           "生成 3.00s、1280x720@30.0fps 视频（时间轴 0.00s -> 3.00s）。",
-          "所有左右均以观看者视角为准；机位固定、无数字变焦；实时 1 倍速、无慢动作。",
-          "【节拍】BPM 110.29，强拍落在 0.288, 0.576, 0.832, 1.12, 1.376, 1.92s 附近。"
+          "所有左右均以观看者视角为准；机位固定、无数字变焦；实时 1 倍速、无慢动作。"
         ],
+        "promptByShot": {
+          "1": [
+            "【seg_01】micro_motion · 微生理档（近景微表情/一镜到底）",
+            "严格以上传首帧 segments/seg_01_first_frame.png 作为第 0 帧（纯 ASCII 文件名，图在前文在后），",
+            "保持人物、服装、场景、构图与曝光一致。",
+            "生成 3.00s、1280x720@30.0fps 视频（时间轴 0.00s -> 3.00s）。",
+            "所有左右均以观看者视角为准；机位固定、无数字变焦；实时 1 倍速、无慢动作。"
+          ],
+          "2": [
+            "【seg_02】high_action · 强动词档（全身动作/多镜卡点）",
+            "严格以上传首帧 segments/seg_02_first_frame.png 作为第 0 帧（纯 ASCII 文件名，图在前文在后），",
+            "保持人物、服装、场景、构图与曝光一致。",
+            "生成 3.00s、1280x720@30.0fps 视频（时间轴 3.00s -> 6.00s）。",
+            "所有左右均以观看者视角为准；机位固定、无数字变焦；实时 1 倍速、无慢动作。"
+          ]
+        },
         "footNote": "完整提示词包见 samples/reference_pack/prompts/（每镜一卡，≤10s 分段）；无生成账号时以提示词包交付。"
       }
     }

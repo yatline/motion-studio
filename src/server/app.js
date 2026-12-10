@@ -305,7 +305,7 @@ async function refreshJobs(focusId) {
       <div class="hint" style="margin-top:6px">${escapeHtml(job.title)} · 渲染 ${elapsed}${job.queuePosition ? ` · 队列第 ${job.queuePosition} 位` : ''}</div>
       ${checksHtml}${framesHtml}${logsHtml}`;
     host.appendChild(card);
-    if ((focusId && job.id === focusId) || (!focusId && job.status === 'done' && job.outputUrl)) {
+    if (focusId && job.id === focusId) {
       const video = $('previewVideo');
       if (video.dataset.job !== job.id) {
         video.dataset.job = job.id;
@@ -403,6 +403,15 @@ async function init() {
   });
   const initialPoster = posterForTemplate('T1');
   if (initialPoster) $('previewVideo')?.setAttribute('poster', initialPoster);
+  const previewVideo = $('previewVideo');
+  const seekToClimax = () => {
+    if (previewVideo.paused && previewVideo.currentTime < 0.05 && Number.isFinite(previewVideo.duration) && previewVideo.duration > 0) {
+      previewVideo.currentTime = Math.min(1.5, previewVideo.duration * 0.5);
+    }
+  };
+  previewVideo?.addEventListener('loadeddata', seekToClimax);
+  previewVideo?.addEventListener('canplay', seekToClimax);
+  previewVideo?.addEventListener('seeked', seekToClimax);
   refreshJobs().catch(() => {});
 }
 
