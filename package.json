@@ -24,6 +24,7 @@
     "gsap": "^3.12.0",
     "lottie-web": "^5.12.0",
     "motion": "^15.0.0",
+    "puppeteer-core": "^26.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remotion": "^4.0.0",

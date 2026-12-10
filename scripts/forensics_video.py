@@ -70,16 +70,37 @@ def detect_cuts(path: Path, duration: float) -> tuple[list[float], list[float]]:
                     cuts.append(round(float(tok.split(":", 1)[1]), 3))
     if cuts:
         return sorted(set(cuts)), ["scdet"]
-    # 回退：每 0.1s 取一帧灰度均值，差值峰值 > 阈值判切点
-    r2 = run_raw([FFMPEG, "-hide_banner", "-i", str(path), "-vf", "fps=10,scale=64:36,format=gray", "-f", "rawvideo", "-"])
+    # 回退（WP6 增强）：4x4 分块局部最大帧差。暗底占画面大部分时全帧均差被稀释，
+    # 故逐块算帧间平均绝对差，取最大块；峰值 > 全片中位数×4.0 且与上个切点间隔 ≥1.0s 判切。
+    r2 = run_raw([FFMPEG, "-hide_banner", "-i", str(path), "-vf", "fps=10,scale=128:72,format=gray", "-f", "rawvideo", "-"])
     raw = r2.stdout or b""
-    frame_size = 64 * 36
-    means = [sum(raw[i:i + frame_size]) / frame_size for i in range(0, len(raw) - frame_size + 1, frame_size)]
-    diffs = [abs(means[i] - means[i - 1]) for i in range(1, len(means))]
-    if diffs:
-        thr = max(12.0, statistics.mean(diffs) + 3 * (statistics.pstdev(diffs) or 0))
-        cuts = [round((i + 1) / 10, 2) for i, d in enumerate(diffs) if d >= thr]
-    return sorted(set(cuts)), ["signaldiff-fallback"]
+    W, H, GW, GH = 128, 72, 4, 4
+    bw, bh = W // GW, H // GH
+    frame_size = W * H
+    frames = [raw[i:i + frame_size] for i in range(0, len(raw) - frame_size + 1, frame_size)]
+    block_series: list[list[float]] = [[] for _ in range(GW * GH)]
+    for prev, cur in zip(frames, frames[1:]):
+        for gy in range(GH):
+            for gx in range(GW):
+                total = 0
+                cnt = 0
+                for yy in range(gy * bh, (gy + 1) * bh):
+                    base = yy * W + gx * bw
+                    for xx in range(bw):
+                        total += abs(cur[base + xx] - prev[base + xx])
+                        cnt += 1
+                block_series[gy * GW + gx].append(total / max(1, cnt))
+    max_diffs = [max(block_series[b][i] for b in range(GW * GH)) for i in range(max(0, len(frames) - 1))]
+    if max_diffs:
+        med = statistics.median(max_diffs)
+        thr = med * 4.0
+        last = -10.0
+        for i, d in enumerate(max_diffs):
+            t = round((i + 1) / 10, 2)
+            if d >= thr and t - last >= 1.0:
+                cuts.append(t)
+                last = t
+    return sorted(set(cuts)), ["block-max-diff-fallback"]
 
 
 def motion_strengths(path: Path, shots: list[tuple[float, float]], fps_probe: float) -> list[float]:

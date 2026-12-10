@@ -8,13 +8,13 @@ const FONT = '"Noto Sans CJK SC","Noto Sans SC",sans-serif';
 function GridHud() {
   const lines = [];
   for (let p = 10; p < 100; p += 10) {
-    lines.push(<line key={`v${p}`} x1={`${p}%`} y1="0" x2={`${p}%`} y2="100%" stroke="rgba(255,255,255,0.55)" strokeWidth="1.2" />);
-    lines.push(<line key={`h${p}`} x1="0" y1={`${p}%`} x2="100%" y2={`${p}%`} stroke="rgba(255,255,255,0.55)" strokeWidth="1.2" />);
+    lines.push(<line key={`v${p}`} x1={`${p}%`} y1="0" x2={`${p}%`} y2="100%" stroke="rgba(255,255,255,0.22)" strokeWidth="1" vectorEffect="non-scaling-stroke" />);
+    lines.push(<line key={`h${p}`} x1="0" y1={`${p}%`} x2="100%" y2={`${p}%`} stroke="rgba(255,255,255,0.22)" strokeWidth="1" vectorEffect="non-scaling-stroke" />);
   }
   const labels = [];
   for (let p = 10; p < 100; p += 10) {
-    labels.push(<text key={`tx${p}`} x={`${p}%`} y="2.4" fill="#fff" fontSize="2.4" fontFamily="monospace" textAnchor="middle" vectorEffect="non-scaling-stroke">{p}</text>);
-    labels.push(<text key={`ty${p}`} x="0.8" y={`${p}%`} fill="#fff" fontSize="2.4" fontFamily="monospace" vectorEffect="non-scaling-stroke">{p}</text>);
+    labels.push(<text key={`tx${p}`} x={`${p}%`} y="1.9" fill="#fff" fontSize="1.5" fontFamily="monospace" textAnchor="middle" vectorEffect="non-scaling-stroke">{p}</text>);
+    labels.push(<text key={`ty${p}`} x="0.8" y={`${p}%`} fill="#fff" fontSize="1.5" fontFamily="monospace" vectorEffect="non-scaling-stroke">{p}</text>);
   }
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
@@ -103,9 +103,9 @@ export const T7Scene = (props) => {
             </div>
           ))}
 
-          <div style={{ color: theme.muted, fontSize: 16, letterSpacing: '0.3em', marginTop: 30 }}>REPLICATION PROMPT</div>
+          <div style={{ color: theme.muted, fontSize: 16, letterSpacing: '0.3em', marginTop: 30 }}>REPLICATION PROMPT · seg_{String(shot?.shot ?? 1).padStart(2, '0')}</div>
           <div style={{ marginTop: 12, backgroundColor: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '16px 18px' }}>
-            {promptLines.map((line, i) => (
+            {(props.promptByShot?.[String(shot?.shot ?? 1)] ?? promptLines).map((line, i) => (
               <div key={i} style={{ color: theme.fg, fontSize: 19, lineHeight: 1.55, fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>{line}</div>
             ))}
           </div>

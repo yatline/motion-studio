@@ -16,9 +16,13 @@ const shots = f.shots.map((s) => ({
   motion_strength: s.motion_strength,
   gridImage: path.join('reference_pack', s.grid_frame).split(path.sep).join('/'),
 }));
-const promptPath = path.join(packDir, f.prompts[0]);
-const promptText = readFileSync(promptPath, 'utf8');
-const promptLines = promptText.split('\n').filter((l) => l.trim()).slice(0, 6);
+const promptLinesOf = (rel) => readFileSync(path.join(packDir, rel), 'utf8').split('\n').filter((l) => l.trim()).slice(0, 5);
+const promptLines = promptLinesOf(f.prompts[0]);
+const promptByShot = {};
+for (const s of f.shots) {
+  const rel = (f.prompts ?? []).find((p) => p.includes(`shot${String(s.shot).padStart(2, '0')}`));
+  if (rel) promptByShot[String(s.shot)] = promptLinesOf(rel);
+}
 
 const manifest = {
   schemaVersion: 1,
@@ -56,8 +60,9 @@ const manifest = {
         accent_times: f.audio.accent_times ?? [],
         bpm: f.audio.bpm ?? null,
         mediaLine: `${f.media.width}x${f.media.height} · ${f.media.fps}fps · ${f.media.duration_s}s · ${f.media.video_codec}`,
-        cutLine: `切镜点 ${(f.cuts_s ?? []).map((c) => `${c.toFixed(1)}s`).join(', ') || '—'}（${f.cut_method}）`,
+        cutLine: `切镜点 ${(f.cuts_s ?? []).map((c) => `${c.toFixed(1)}s`).join(', ') || '—'}`,
         promptLines,
+        promptByShot,
         footNote: '完整提示词包见 samples/reference_pack/prompts/（每镜一卡，≤10s 分段）；无生成账号时以提示词包交付。',
       },
     },

@@ -218,3 +218,33 @@ T6 重渲 30.0s · T2 36.5s · T3 52.0s · T4 5.6s · T5 20.8s · T8 19.7s。七
 
 ### 本轮渲染耗时（串行）
 T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二次修正）；门控测试 27.6s。T3/T5/T8/T7 验收器均 12 项全 pass。
+
+---
+
+## WP6：复检三修 + 块级切镜增强 + 工作台 Web UI（2026-12-10 完成）
+
+### 复检三修（开工前先修，T5/T7 已重渲更新证据帧）
+- **T5 标题签**：真因是静态 `<svg>` 被背景层压住的问题在标题签上重现（与 svg 同级的静态文档流会被后出现的绝对定位层覆盖）。标题签加 `zIndex: 5` 并提前淡入（86→108 帧）；重渲第 3 帧（3.16s）左上角 **MOTION STUDY / 等距线条 · 单线描绘** 清晰可见、底边安全框内完整。
+- **T7 三修**：① 左侧 HUD 网格改纤细辅助线（1px、`rgba(255,255,255,0.22)`、`vectorEffect=non-scaling-stroke`，刻度字 viewBox 单位 1.5 克制呈现）；② 清除右侧面板内部调试长句（`cutLine` 改纯切点数值），滚动行程 150→95px 修正 Prompt 卡底边裁切；③ Prompt 按当前镜头同步切换（`promptByShot` 映射，SHOT 02 显示 seg_02 卡片，标题带 `seg_0X`）。重渲目检：第 4 帧（5.25s）SHOT 02 高亮卡、Prompt seg_02、网格纤细无铁栅栏遮挡。
+- **块级切镜增强**（`forensics_video.py` 回退算法）：4x4 分块逐块最大帧差（暗底不再稀释信号），峰值 > 全片中位数×4.0 且间隔 ≥1.0s 判切。实测双场景拼接 MP4（暗底 85%）精确检出切点 **3.0s**（函数级断言通过）。注：scdet threshold 10/5 在本样本仍无输出（该滤镜对合成拼接无响应，未再深挖，块差法为默认回退且实测有效）。
+
+### 工作台后端（`src/server/workbench.mjs`，默认 127.0.0.1:7788，`PORT` 可覆盖）
+- Node 原生 http 零框架，冷启 <1s；一键启动：`./start-workbench.sh`（或 `node src/server/workbench.mjs`）；严禁端口（8931/5199/6767/8787）未触碰。
+- 接口：`GET /`（UI）· `GET /api/gallery`（T1–T8 八模板及存在性）· `POST /api/route`（意图路由）· `POST /api/render`（提交队列任务，202）· `GET /api/jobs[/:id]`（状态/日志/质检）· `POST /api/forensics`（multipart 单文件上传→取证包）· 静态伺服 gallery MP4 / evidence 帧 / 本地 `node_modules/tweakpane`（`/vendor/tweakpane/*`，零外网依赖）。
+- 串行队列：单并发 FIFO（`running` 锁 + 队列计数，同一时刻最多 1 个渲染子进程）；渲染走既有 `cli.mjs render`，完成后后端自动跑 `verify_video.py`（期望音轨，证据帧至 `outputs/evidence/web_jXXX/`），前端展示 12 项质检徽章 + 4 帧缩略图 + 日志尾。
+- 缓存纪律：`/app.js` 与静态文件均 `no-store/no-cache`（验收中实测到浏览器缓存旧版 app.js 导致 Tweakpane 旧代码假报错，已加固）。
+
+### 意图路由器（`src/router/intent.mjs`）
+- 关键词加权规则引擎（零依赖）：口播/爆炸/数学/物理/复刻/线条/网页/动力字八类信号→T1–T8 模板，附理由、置信度与各引擎得分；画幅（显式选择 > 文本信号 > 模板默认）、主题（klein/obsidian/aurora）、动效人格（premium/snappy/playful）、时长（钳制 1–30s）均可由一句话解析。生成的 manifest 经 `validate.mjs` 在路由时即断言。
+- 实测 8 例一句话全部命中期望模板（单测在 `verify_workbench_ui.mjs` 中覆盖 6 例 + API 全量）。
+
+### 前端 UI（`src/server/index.html` + `app.js`，原生 ES Modules）
+- 审美：深色分层实底（#0a0d13 底 / #11151d 面板 / #161b26 卡片）、导航与浮层圆角毛玻璃（backdrop-filter 仅胶囊级，未全屏动态模糊）、留白充裕、单一主操作（渲染出片为琥珀主按钮）；无监控表格风。
+- **Tweakpane 真接入**（`tweakpane@4.0.5` 本地伺服）：右侧参数面板双向绑定 manifest——画幅比例/主题色板（一键切换深空克莱因/曜石琥珀/极光青，严禁灰紫粉与廉霓虹）/动效人格/主标题/BPM/节拍偏移(ms)/成片时长/响度 LUFS + 引擎专属（T2 爆炸强度、T4 谐波阶数、T5 种子）。踩坑已修：Tweakpane 下拉 `options` 数组形式在本版无控制器（须对象映射 `{显示名: 值}`）；params 对象键必须与绑定键一致（中文键字面量会导致 No matching controller，已全改英文键 + 中文 label，截图实测八项控件真实渲染）。
+- 画廊一键切换（点模板即路由载入 + 预览对应成片）、Manifest JSON 默认折叠可展开编辑、`<video>` 可暂停且 `visibilitychange` 时自动暂停省 CPU、队列卡片实时刷新（2.5s 轮询，完成后自动载入新成片 + 质检徽章 + 抽帧）。
+
+### 真窗口验收（`scripts/verify_workbench_ui.mjs`，18/18 全过，约 22s）
+- 自动拉起 7788 服务（脚本退出时干净杀掉自启进程）→ `GET /api/gallery` 八模板在列 → `POST /api/route` 六种自然语言意图准确路由且 manifest 校验全过 → `POST /api/render` 提交 640x360 两段式轻量任务（2s）走完串行队列 + 自动 `verify_video.py` 质检全绿（9/9 项，轻量任务未传期望规格故少 width/height/duration 三项）→ puppeteer-core 驱动系统 Chrome 真实交互（填意图→点路由→等参数面板）双尺寸截图落盘 `outputs/evidence/WP6_workbench_ui/ui_1440x900.png` 与 `ui_1080x760.png`，控制台零 JS 错误（favicon 已在服务端 204 豁免），Tweakpane DOM 真实挂载（截图目检八项控件齐全）。
+
+### 后端未做/顺延
+- 上传音频走 `transcribe.py/audio_features.py` 的 UI 入口已预留（取证按钮当前统一走 forensics；音频文件会被 forensics probe 拒绝并返回错误信息，不崩管线）。多用户/鉴权不在本地工作台范围，未引入。

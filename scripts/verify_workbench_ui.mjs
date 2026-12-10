@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+// WP6 端到端验收：拉起服务 → API 断言 → 轻量渲染走队列+自动质检 → 无头 Chrome 双尺寸截图。
+// 串行执行；结束时干净关闭自启服务进程（仅杀本脚本启动的 PID）。
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = Number(process.env.PORT ?? 7788);
+const BASE = `http://127.0.0.1:${PORT}`;
+const EVIDENCE = path.join(ROOT, 'outputs/evidence/WP6_workbench_ui');
+mkdirSync(EVIDENCE, { recursive: true });
+
+const results = [];
+function assert(name, cond, detail = '') {
+  results.push({ name, pass: !!cond, detail: String(detail).slice(0, 300) });
+  console.log(`${cond ? 'PASS' : 'FAIL'} ${name}${detail ? ` :: ${detail}` : ''}`);
+  return !!cond;
+}
+
+async function waitForServer(timeoutMs = 15000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    try {
+      const r = await fetch(`${BASE}/api/gallery`);
+      if (r.ok) return true;
+    } catch { /* retry */ }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return false;
+}
+
+async function apiJson(p, opts) {
+  const res = await fetch(`${BASE}${p}`, opts);
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+
+const server = spawn(process.execPath, [path.join(ROOT, 'src/server/workbench.mjs')], {
+  cwd: ROOT,
+  env: { ...process.env, PORT: String(PORT) },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+let serverLog = '';
+server.stdout.on('data', (d) => { serverLog += String(d); });
+server.stderr.on('data', (d) => { serverLog += String(d); });
+
+try {
+  const up = await waitForServer();
+  assert('server-up', up, serverLog.slice(-200));
+  if (!up) throw new Error('server failed to start');
+
+  // 1) gallery 8 模板
+  const gal = await apiJson('/api/gallery');
+  assert('gallery-8', gal.status === 200 && gal.data.templates?.length === 8,
+    gal.data.templates?.map((t) => t.template).join(','));
+
+  // 2) route 至少 5 种意图
+  const cases = [
+    { text: '帮我做一条竖屏口播卡点字幕', expect: 'T6' },
+    { text: '做一个镜头爆炸拆解展示', expect: 'T2' },
+    { text: '傅里叶级数科普动画', expect: 'T4' },
+    { text: '粒子物理碰撞特效', expect: 'T3' },
+    { text: '复刻参考视频', expect: 'T7' },
+    { text: '等距建筑线条动画', expect: 'T5' },
+  ];
+  for (const c of cases) {
+    const r = await apiJson('/api/route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: c.text }),
+    });
+    assert(`route:${c.expect}:${c.text}`, r.status === 200 && r.data.template === c.expect && !!r.data.manifest, r.data.reason ?? JSON.stringify(r.data).slice(0, 160));
+  }
+
+  // 3) 轻量渲染任务（调 T1 manifest 缩到 2s）走队列 + 自动质检
+  const routed = await apiJson('/api/route', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: '动力字标题信息图' }),
+  });
+  const manifest = routed.data.manifest;
+  manifest.meta.width = 640;
+  manifest.meta.height = 360;
+  manifest.meta.title = '验收快渲';
+  manifest.scenes = [
+    { id: 's1', engine: 'remotion-t1', duration_s: 1.2, transition: { type: 'cut' }, camera: { type: 'static' }, params: { variant: 'title' }, content: { kicker: 'VERIFY', title: '验收\n快渲', subtitle: '两秒级轻量任务' } },
+    { id: 's2', engine: 'remotion-t1', duration_s: 0.8, transition: { type: 'cut' }, camera: { type: 'static' }, params: { variant: 'slogan' }, content: { slogan: '通过', subline: '队列与质检闭环', footer: 'MOTION STUDIO' } },
+  ];
+  const submitted = await apiJson('/api/render', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ manifest, template: 'T1' }),
+  });
+  const jobId = submitted.data?.job?.id;
+  assert('render-submit', submitted.status === 202 && !!jobId, `job=${jobId}`);
+
+  let finalJob = null;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 600000) {
+    const r = await apiJson(`/api/jobs/${jobId}`);
+    finalJob = r.data?.job;
+    if (finalJob && (finalJob.status === 'done' || finalJob.status === 'done-with-issues' || finalJob.status === 'failed')) break;
+    await new Promise((res) => setTimeout(res, 2500));
+  }
+  assert('render-done', finalJob?.status === 'done' && finalJob?.ok === true, `status=${finalJob?.status} ok=${finalJob?.ok} checks=${finalJob?.checks?.filter((c) => c.pass).length}/${finalJob?.checks?.length}`);
+  assert('render-checks-all', !!finalJob?.checks?.length && finalJob.checks.every((c) => c.pass), JSON.stringify(finalJob?.checks?.map((c) => c.name)));
+
+  // 4) 无头 Chrome（puppeteer-core 驱动系统 Chrome）：真实交互（填意图→点路由→等 Tweakpane）+ 双尺寸截图
+  const puppeteer = (await import('puppeteer-core')).default;
+  const browser = await puppeteer.launch({
+    executablePath: '/usr/bin/google-chrome',
+    headless: 'new',
+    args: ['--no-sandbox', '--disable-gpu'],
+  });
+  try {
+    for (const shot of [
+      { name: 'ui_1440x900.png', w: 1440, h: 900 },
+      { name: 'ui_1080x760.png', w: 1080, h: 760 },
+    ]) {
+      const page = await browser.newPage();
+      const jsErrors = [];
+      page.on('pageerror', (e) => jsErrors.push(String(e?.message ?? e)));
+      page.on('console', (msg) => { if (msg.type() === 'error' && !/favicon\.ico/.test(msg.text())) jsErrors.push(msg.text()); });
+      page.on('requestfailed', (req) => { if (!/favicon\.ico/.test(req.url())) jsErrors.push(`requestfailed ${req.url()}`); });
+      await page.setViewport({ width: shot.w, height: shot.h });
+      await page.goto(BASE, { waitUntil: 'networkidle2', timeout: 60000 });
+      await page.type('#promptInput', '竖屏口播卡点字幕');
+      await page.click('#routeBtn');
+      await page.waitForSelector('.tp-rotv', { timeout: 15000 }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 1800));
+      const hasPane = await page.evaluate(() => !!document.querySelector('.tp-rotv') || !!document.querySelector('[class*="tp-"]'));
+      const out = path.join(EVIDENCE, shot.name);
+      await page.screenshot({ path: out });
+      assert(`screenshot:${shot.name}`, existsSync(out), `size=${existsSync(out) ? readFileSync(out).length : 0}`);
+      assert(`tweakpane-mounted:${shot.name}`, hasPane === true);
+      assert(`no-js-error:${shot.name}`, jsErrors.length === 0, jsErrors.join(' | ').slice(0, 300));
+      console.log(`[shot] ${out}`);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+
+  // Tweakpane 真实挂载探针（经页面内 fetch 已间接证明 app.js 加载；此处再查 vendor 可达）
+  const vendor = await fetch(`${BASE}/vendor/tweakpane/tweakpane.js`);
+  assert('vendor-tweakpane', vendor.ok, `status=${vendor.status}`);
+
+  const passed = results.filter((r) => r.pass).length;
+  const report = { generated_at: new Date().toISOString(), base: BASE, passed, total: results.length, results };
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(path.join(EVIDENCE, 'verify-report.json'), JSON.stringify(report, null, 2), 'utf8');
+  console.log(`\n[verify-workbench] ${passed}/${results.length} passed`);
+  if (passed !== results.length) process.exitCode = 1;
+} finally {
+  try { server.kill('SIGTERM'); } catch { /* ignore */ }
+  setTimeout(() => { try { server.kill('SIGKILL'); } catch { /* ignore */ } }, 800);
+}
