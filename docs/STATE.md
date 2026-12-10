@@ -288,3 +288,31 @@ T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二
 - WhisperX 中文 align 未实测（样本为英文）；口播混音平衡以响度数值与 sidechain 参数为准，未做人工听感宣称。
 - T7 切镜：scdet 在本样本无输出，块差回退法已实测检出合成拼接切点；真实拍摄素材的切镜召回未做大样本验证。
 - Manim Tex 场景不可用（无 LaTeX），仅非 Tex 场景；工作台无鉴权/多用户，定位本机单人使用。
+
+---
+
+## WP8 扩展：Sculta CAD 内核 + T9 模板 + muse.ai 云端 Blender 桥（2026-12-10 完成）
+
+### 1. `sculta-3d` 接入探针与零件资产（`samples/sculta/`）
+- 安装：官方 npm 包 `sculta-3d@0.4.6`（~1.7MB 包体，`GPL-3.0-or-later`），与 Three/Manim 同级进 `package.json`；CLI `node_modules/sculta-3d/bin/sculta.mjs`（eval/lint/render/spec），JS API `loadSculta().createSession().eval(code,{strict})` + `exportSceneBytes('glb')`。语法以包内 `spec` 与 `docs/` 为准实测：原语 box/cyl/cone/sphere/torus/pipe/gear/thread/extrude2d/revolve/loft，Ops `cut/add/intersect/shell/bevel/mirror/array/radial`，`mat()` 材质，列表推导多孔阵列。许可证 GPL-3.0-or-later 已记入 `samples/sculta/parts-manifest.json`。
+- 五件教学零件（`.sculta` 源码 + `.glb` + iso 预览图落盘 `samples/sculta/`，全水密 WT=true、NM=0、lint clean）：`base_plate`（80×56×10，all 倒角 1.2、四角沉孔+中央通孔）、`lens_barrel`（双阶通孔+双端倒角）、`spur_gear`（18 齿黄铜齿轮+4 减重孔）、`flange_hub`（六孔阵列孔位（r=21 内联）+倒角）、`bracket_shell`（方腔镂空+四角孔）。探针实测：`shell()` 在带孔/倒角件上自交回滚（已按内核报错移除该特征，简单方盒 shell 可用）；六孔阵列推导需把半径写成数值字面量（裸 `r` 未定义）。
+
+### 2. T9 参数化 CAD 引擎（`sculta-cad`，成片 36.7s）
+- 适配器 `src/engines/sculta-cad.mjs`：读 manifest 的 `.sculta` 源码（`params.script` 或内联 `content.scultaCode`）→ WASM 编译（strict 水密校验）→ GLB 拷入 Remotion bundle publicDir → 交 T9Scene。
+- `T9Scene.jsx`：GLTFLoader 加载多节点 GLB，节点自带几何偏移（mesh.position 恒 0），故按顶层零件分组（`gltf.scene.children` 稳定数组）用声明式 `<group position>` 写爆炸位姿（组中心取 wrapper 空间静态包围盒，Y-up 高度轴错开；曾因命令式爬 parent 把偏移写到 scene 根而查无此组、以及居中后量纲放大导致飞出画框，已用 Node 同算法复算定标后修复）；阳极氧化/黄铜/蓝钢三材质覆写 + RoomEnvironment；叙事：合拢环绕 → 按节拍轴向爆炸（零件说明书文案同步浮现）→ 合拢复位。渲染 1280x720@30、6s，`verify_video.py` 12 项全 pass，证据 `outputs/evidence/T9_sculta_cad/`；目检爆炸中段三层分离清晰、布尔孔位/倒角/齿轮齿形可辨、无全黑材质。
+
+### 3. Blender 云端混合桥（方案一，`blender.mjs` 升级）
+- 新增 `cloud_provider: "muse-vm"` 模式：优先云端 → 本地 `BLENDER_BIN` → 降级（默认 fallback 改 `sculta-cad`）。
+- 探测：`muse-cli status`（真实命令，包装为 `probeMuseVm()`）：401/登录过期秒级记 `cloud_status: auth_expired_401` 并回退；在线时记录 `vm_id`。**本轮实测**：`muse-cli status` 返回在线 JSON（`vm_id: 75d880a7-1024-4002-908c-8285b73b382c`，sessions 6）；按总监工已摸清的云端家底——**4 核 CPU | 7.8GB 内存（仅余 ~400MB）| 无 NVIDIA GPU | Blender 未安装 | FFmpeg 8.1.2 在位**——派发链路写全（`wake` → `send --wait --download` 带无头 `blender -b -P` 指令 → `files` 轮询 → 拉回产物）；但云端无 Blender 时派发探针回 `BINARY_MISSING`/无产物即按 `cloud-output-missing` 结构化降级本机 Sculta 出片，不阻塞管线。本地硬超时（默认 30s）与缺二进制路径保持原有五出口审计。
+- 测试路径 C（`scripts/test_blender_gate.mjs`）：探测真实在线 VM、`cloud_status=online`、回退 sculta-cad 真出片；与 A（缺失）/B（假二进制超时）三路全过（云端回产物亦算合规结局，双结局断言已写明）。门控脚本含假二进制与云端双路径，两轮实测结论：云端在线但无 Blender，稳定降级。
+
+### 4. 工作台升 9 模板
+- 路由新增 T9 规则（CAD/Sculta/布尔/硬表面/机械零件/螺纹倒角信号优先于 T2），画廊 `T1–T9` 九模板，示例芯片 + Poster 映射 + 画廊标题同步更新；`verify_workbench_ui.mjs` 改用独立临时端口 7789（避开生产 7788），19/19 全过（截图刷新含 T9 姿势封面与 CAD 一句话入口）。
+- 生产服务 `motion-studio.service` 已重启热更新，`curl http://127.0.0.1:7788/api/gallery` 返回 T1–T9 共 9 模板（重启后实测）。
+
+### 5. 总检
+- `verify_all_gallery.mjs` 升级 9 片（缺片自动串行补渲）：本轮 9/9 全绿 + timeline/blender-gate/workbench-ui 三套退出码 0，审计报告刷新（含 T9 规格/响度/帧差）。
+
+### WP8 未验证边界（如实标注）
+- 云端 Blender 真渲染未走通：云端 VM 在线实测无 Blender 且仅 ~400MB 余量（装 377MB 包有 OOM 风险，按派单不装），故云端路径止于探测+派发探针+回退；Blender 本体渲染链路未实测（本地亦无二进制）。
+- Sculta `shell()` 在带孔复杂件上自交回滚（已用例避开）；GLB 节点分组依赖导出多节点场景（`--scene` 语义），单零件脚本需自行拆名导出。

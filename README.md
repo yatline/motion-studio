@@ -41,7 +41,7 @@ npm install
 bash scripts/setup_python.sh
 ```
 
-## 八大模板速查（T1–T8）
+## 九大模板速查（T1–T9）
 
 | 模板 | 输入 → 输出 | 引擎 | 样例 manifest |
 |---|---|---|---|
@@ -52,6 +52,7 @@ bash scripts/setup_python.sh
 | T5 SVG 单线 | 图形意图 → 等距线条描绘+镜头巡演（5s） | SVG strokeDash | `t5_demo.json` |
 | T6 口播字幕 | 人声 → 竖屏逐词卡拉OK字幕（8s） | Remotion + WhisperX | `t6_demo.json` |
 | T7 参考取证 | 参考 MP4 → 取证面板+分段提示词包（6s） | Remotion + librosa | `t7_demo.json` |
+| T9 Sculta CAD | .sculta/机械零件描述 → 布尔倒角建模爆炸拆解（6s） | Sculta + Three.js | `t9_demo.json` |
 | T8 网页动效 | 动效描述 → 时间轴卡片+Lottie（5s） | GSAP + Lottie | `t8_demo.json` |
 
 * T3 后期用 three addons 同名管线；quarks 批渲染在当前时序下不可见，场景内用同种子解析火花层保证可见（见 `docs/STATE.md`）。
@@ -68,7 +69,7 @@ src/router/      一句话意图路由
 src/server/      工作台后端(7788) + 前端页面
 scripts/         验收器/探针/取证/测试套件
 samples/         示例 manifest + 参考取证包
-outputs/gallery/ 八大正式样片（留盘，gitignore）
+outputs/gallery/ 九大正式样片（留盘，gitignore）
 outputs/evidence/ 每片 4 帧 + 验收报告（入仓留痕）
 docs/STATE.md    完整状态账本（已验证/降级/未验证边界）
 ```
@@ -81,6 +82,7 @@ docs/STATE.md    完整状态账本（已验证/降级/未验证边界）
 
 ## 许可证注意事项（重要）
 
+- **Sculta（sculta-3d）为 GPL-3.0-or-later**（纯 Rust/WASM CAD 内核；分发本工作台时需保留其 LICENSE 与源码获取方式，见 `node_modules/sculta-3d/LICENSE`）。
 - **Remotion 为自定义许可**（非 OSI 开源）：个人、≤3 名员工组织、非营利、评估用途可免费商用；超出需 Company License。商用规模化前先核资格（见 `node_modules/remotion/LICENSE.md`）。
 - **GSAP** 为 Standard no-charge license（含全部插件免费，见 npm 包声明）。
 - **Openverse** 代码 MIT，但**每条音频自带 license**：工作台已强制白名单过滤（仅 cc0/pdm/by/by-sa，剔除一切 by-nc/by-nd），署名台账在 `outputs/cache/openverse/attribution.json`，成片画面底部同步署名。

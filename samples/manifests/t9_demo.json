@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "参数化 CAD · 硬表面建模 T9",
+    "aspect": "16:9",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "theme": {
+      "bg": "#0B0E14",
+      "fg": "#F2F4F8",
+      "muted": "#9AA3B2",
+      "accent": "#5B8CFF",
+      "accent2": "#F0B24A"
+    },
+    "motionPreset": "premium"
+  },
+  "audio": {
+    "source": {
+      "kind": "synth",
+      "synthPattern": "drums"
+    },
+    "bpm": 108,
+    "beat_times": [],
+    "subtitles": [],
+    "target_lufs": -14,
+    "fade_in_s": 0.15,
+    "fade_out_s": 0.3
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "engine": "sculta-cad",
+      "duration_s": 6,
+      "transition": {
+        "type": "cut"
+      },
+      "camera": {
+        "type": "static"
+      },
+      "params": {
+        "script": "../sculta/t9_assembly.sculta",
+        "explode": {
+          "start": 56,
+          "duration": 52,
+          "hold": 44,
+          "collapse": 28
+        }
+      },
+      "content": {
+        "title": "参数化 CAD · 硬表面建模",
+        "subtitle": "Sculta 编译 → 爆炸拆解",
+        "partLabels": {
+          "base_plate": "底板 · 四角沉孔 + 中央通孔",
+          "flange_hub": "法兰盘 · 六孔阵列 + 倒角",
+          "spur_gear": "黄铜齿轮 · 18齿 + 减重孔"
+        }
+      }
+    }
+  ]
+}

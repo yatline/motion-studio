@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = Number(process.env.PORT ?? 7788);
+const PORT = Number(process.env.PORT ?? 7789);
 const BASE = `http://127.0.0.1:${PORT}`;
 const EVIDENCE = path.join(ROOT, 'outputs/evidence/WP6_workbench_ui');
 mkdirSync(EVIDENCE, { recursive: true });
@@ -53,7 +53,7 @@ try {
 
   // 1) gallery 8 模板
   const gal = await apiJson('/api/gallery');
-  assert('gallery-8', gal.status === 200 && gal.data.templates?.length === 8,
+  assert('gallery-9', gal.status === 200 && gal.data.templates?.length === 9,
     gal.data.templates?.map((t) => t.template).join(','));
 
   // 2) route 至少 5 种意图
@@ -64,6 +64,7 @@ try {
     { text: '粒子物理碰撞特效', expect: 'T3' },
     { text: '复刻参考视频', expect: 'T7' },
     { text: '等距建筑线条动画', expect: 'T5' },
+    { text: 'CAD 布尔建模机械零件', expect: 'T9' },
   ];
   for (const c of cases) {
     const r = await apiJson('/api/route', {

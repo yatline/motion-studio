@@ -1,0 +1,5 @@
+units("mm")
+spur_gear = gear(18, m=4, h=14, bore=9)
+  | mat("brass", color=(0.72,0.55,0.2), metallic=0.95, roughness=0.28)
+  | bevel(top_rim, 0.8)
+  | cut(cyl(3.2, 20), at=[(22,0,7),(-22,0,7),(0,22,7),(0,-22,7)])

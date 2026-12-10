@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T01:02:07.448Z",
+  "generated_at": "2026-12-10T05:17:00.946Z",
   "root": "/home/ytl/Projects/_worktrees/motion-studio-dev",
   "gallery": [
     {
@@ -137,25 +137,42 @@
       "max_adjacent_frame_diff": 5.518,
       "checks_passed": 12,
       "checks_total": 12
+    },
+    {
+      "template": "T9",
+      "file": "T9_sculta_cad.mp4",
+      "rerendered": false,
+      "evidence_dir": "outputs/evidence/T9_sculta_cad",
+      "verify_exit": 0,
+      "ok": true,
+      "duration_s": 6,
+      "pix_fmt": "yuv420p",
+      "loudness": {
+        "mean_volume_db": -16.7,
+        "max_volume_db": -1.4
+      },
+      "max_adjacent_frame_diff": 15.365,
+      "checks_passed": 12,
+      "checks_total": 12
     }
   ],
   "suites": {
     "timeline": {
       "exit": 0,
-      "ms": 91,
+      "ms": 94,
       "tail": "  ] | } | timeline self-test PASS"
     },
     "blender-gate": {
       "exit": 0,
-      "ms": 28154,
+      "ms": 56490,
       "tail": "[Tab 2, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. | [Tab 3, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. | [Tab 0, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
     },
     "workbench-ui": {
       "exit": 0,
-      "ms": 23779,
-      "tail": "PASS vendor-tweakpane :: status=200 |  | [verify-workbench] 18/18 passed"
+      "ms": 23782,
+      "tail": "PASS vendor-tweakpane :: status=200 |  | [verify-workbench] 19/19 passed"
     }
   },
   "all_pass": true,
-  "elapsed_s": 59.9
+  "elapsed_s": 89.3
 }

@@ -1,0 +1,7 @@
+units("mm")
+lens_barrel = cyl(24, 46)
+  | mat("barrel", color=(0.1,0.11,0.13), metallic=0.9, roughness=0.3)
+  | bevel(top_rim, 1.6)
+  | bevel(bottom_rim, 1.6)
+  | cut(cyl(19, 52))
+  | cut(cyl(9, 52))

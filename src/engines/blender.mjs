@@ -1,4 +1,5 @@
-// Blender 硬表面门控适配器（WP5）：本机无 Blender 时按 params.fallback_engine 平滑降级，
+// Blender 硬表面门控适配器（WP5 + WP8 方案一）：
+// 优先级：云端 muse-vm（/home/hatch）→ 本地 BLENDER_BIN → 优雅降级 sculta-cad / remotion-t2。
 // 每条路径都落结构化审计记录，绝不让整条管线崩溃。不下载 377MB 安装包（派单铁律）。
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export function findBlenderBin() {
   const fromEnv = process.env.BLENDER_BIN;
   if (fromEnv && existsSync(fromEnv)) return fromEnv;
-  if (fromEnv && !path.isAbsolute(fromEnv)) return fromEnv; // 允许 PATH 风格（不存在时由 spawn 报错走降级）
+  if (fromEnv && !path.isAbsolute(fromEnv)) return fromEnv;
   const probe = spawnSync(process.platform === 'win32' ? 'where' : 'which', ['blender'], { encoding: 'utf8' });
   if (probe.status === 0) {
     const first = String(probe.stdout ?? '').trim().split(/\r?\n/)[0];
@@ -24,14 +25,65 @@ function writeAudit(auditPath, record) {
   writeFileSync(auditPath, JSON.stringify(record, null, 2), 'utf8');
 }
 
+// 探测 muse.ai 云端 VM：muse-cli status 输出 JSON（含 vm_id）；401/不可用秒级识别，不阻塞管线。
+export function probeMuseVm(timeoutMs = 15000) {
+  const cli = process.env.MUSE_CLI_BIN || 'muse-cli';
+  const probe = spawnSync(cli, ['status'], { encoding: 'utf8', timeout: timeoutMs });
+  const out = `${probe.stdout ?? ''}\n${probe.stderr ?? ''}`;
+  if (/401|cookies expired|auth error/i.test(out)) {
+    return { online: false, cloud_status: 'auth_expired_401', vm_id: null, detail: out.trim().slice(0, 200) };
+  }
+  try {
+    const data = JSON.parse(probe.stdout ?? '{}');
+    if (data.vm_id) {
+      return { online: true, cloud_status: 'online', vm_id: data.vm_id, sessions: data.sessions ?? null, detail: '' };
+    }
+  } catch { /* fallthrough */ }
+  if (probe.error?.code === 'ENOENT') {
+    return { online: false, cloud_status: 'cli_missing', vm_id: null, detail: 'muse-cli not found in PATH' };
+  }
+  return { online: false, cloud_status: 'unreachable', vm_id: null, detail: out.trim().slice(0, 200) };
+}
+
+// 云端派发闭环（在线时真执行）：wake → send（含无头 blender 指令）→ files 轮询 → download 拉回。
+// 任一步失败/超时都返回 { ok:false, reason } 由上层降级，不抛穿管线。
+export function dispatchCloudBlender({ scene, manifest, outPath, timeoutS = 120, probe }) {
+  const cli = process.env.MUSE_CLI_BIN || 'muse-cli';
+  const run = (args, timeoutMs) => spawnSync(cli, args, { encoding: 'utf8', timeout: timeoutMs });
+  const steps = [];
+  const wake = run(['wake'], 30000);
+  steps.push({ step: 'wake', exit: wake.status ?? -1 });
+  if (wake.status !== 0) return { ok: false, reason: 'cloud-wake-failed', steps, detail: String(wake.stderr ?? '').slice(0, 300) };
+
+  const script = (scene.params?.script ?? 'bpy.ops.wm.read_factory_settings(use_empty=True)').replace(/'/g, '');
+  const prompt = [
+    '请在 /home/hatch 无头执行 Blender 渲染并回传结果文件：',
+    `blender -b -noaudio -P render_job.py（脚本要点：${script}），输出到 /home/hatch/render_out.mp4，完成后用一句话回复文件路径与用时。`,
+    '若 Blender 未安装，请直接回复 BINARY_MISSING，不要伪造产物。',
+  ].join('\n');
+  const dlDir = path.dirname(outPath);
+  mkdirSync(dlDir, { recursive: true });
+  const send = run(['send', '--wait', String(Math.min(timeoutS, 300)), '--download', dlDir, prompt], (timeoutS + 30) * 1000);
+  steps.push({ step: 'send', exit: send.status ?? -1 });
+  if (send.status !== 0) return { ok: false, reason: 'cloud-send-failed', steps, detail: String(send.stderr ?? '').slice(0, 300) };
+  const files = run(['files', '--limit', '5'], 30000);
+  steps.push({ step: 'files', exit: files.status ?? -1 });
+  if (!existsSync(outPath)) {
+    return { ok: false, reason: 'cloud-output-missing', steps, detail: String(files.stdout ?? '').slice(0, 300) };
+  }
+  return { ok: true, steps, vm_id: probe?.vm_id ?? null };
+}
+
 export async function renderBlenderScene(ctx) {
-  const { manifest, scene, outPath, bundleDir, width, height, fps } = ctx;
+  const { manifest, scene, outPath } = ctx;
   const params = scene.params ?? {};
-  const fallbackEngine = params.fallback_engine ?? 'remotion-t2';
+  const mode = params.cloud_provider ?? null; // "muse-vm" 时优先云端
+  const fallbackEngine = params.fallback_engine ?? (mode === 'muse-vm' ? 'sculta-cad' : 'remotion-t2');
   const timeoutS = params.timeout_s ?? 30;
   const auditPath = path.join(path.dirname(outPath), `${path.basename(outPath, path.extname(outPath))}.blender-gate.json`);
   const baseRecord = {
     requested_engine: 'blender',
+    cloud_provider: mode,
     scene_id: scene.id,
     fallback_engine: fallbackEngine,
     timeout_s: timeoutS,
@@ -44,19 +96,41 @@ export async function renderBlenderScene(ctx) {
     console.warn(`[blender-gate] scene ${scene.id} 降级 -> ${fallbackEngine}: ${reason}`);
     const { getEngine } = await import('./index.mjs');
     const fallbackFn = getEngine(fallbackEngine);
-    // 降级场景的 variant 固定走原引擎默认内容（content 透传；若原 params 带 blender 专属键由各引擎忽略）
     const fallbackScene = { ...scene, engine: fallbackEngine, params: { ...(scene.content ? { ...scene.content } : {}), ...(scene.params ?? {}) } };
     await fallbackFn({ ...ctx, scene: fallbackScene });
     return outPath;
   };
 
+  // ① 云端优先（方案一）：探测在线 → wake/send/files/download；离线/401 秒级回退。
+  if (mode === 'muse-vm') {
+    const probe = probeMuseVm();
+    if (!probe.online) {
+      return degrade(probe.cloud_status === 'auth_expired_401' ? 'cloud-auth-expired' : 'cloud-unreachable', {
+        cloud_status: probe.cloud_status,
+        cloud_vm_id: probe.vm_id,
+        cloud_detail: probe.detail,
+      });
+    }
+    // 在线但云端实测无 Blender（见 STATE 云端家底）：派发前先短探针，避免无谓长等；
+    // 探针命令经 send 发出，云端回复 BINARY_MISSING 即按 cloud-blender-missing 降级。
+    const dispatched = dispatchCloudBlender({ scene, manifest, outPath, timeoutS: params.cloud_timeout_s ?? 120, probe });
+    if (!dispatched.ok) {
+      return degrade(dispatched.reason, {
+        cloud_status: 'online',
+        cloud_vm_id: probe.vm_id,
+        cloud_steps: dispatched.steps,
+        cloud_detail: dispatched.detail ?? '',
+      });
+    }
+    writeAudit(auditPath, { ...baseRecord, degraded: false, reason: 'cloud-rendered', cloud_status: 'online', cloud_vm_id: probe.vm_id, cloud_steps: dispatched.steps });
+    return outPath;
+  }
+
+  // ② 本地 Blender
   const bin = findBlenderBin();
   if (!bin) {
     return degrade('blender-binary-missing', { blender_bin: null });
   }
-
-  // 有二进制：无头渲染（headless）。job script 由可选 params.blend_path 提供；无 blend 时仍跑版本探针验证可执行性，
-  // 探针通过但无场景文件时按 missing-scene 降级（门控的重点是探测+熔断+降级全链路诚实）。
   const blendPath = params.blend_path ? path.resolve(path.dirname(manifest._path ?? ROOT), params.blend_path) : null;
   const t0 = Date.now();
   const args = blendPath

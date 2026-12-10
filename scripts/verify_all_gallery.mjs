@@ -18,6 +18,7 @@ const GALLERY = [
   { template: 'T6', file: 'T6_talking_head_captions.mp4', manifest: 't6_demo.json', w: 1080, h: 1920, dur: 8, evidence: 'T6_talking_head_captions' },
   { template: 'T7', file: 'T7_reference_forensics.mp4', manifest: 't7_demo.json', w: 1280, h: 720, dur: 6, evidence: 'T7_reference_forensics' },
   { template: 'T8', file: 'T8_gsap_lottie.mp4', manifest: 't8_demo.json', w: 1280, h: 720, dur: 5, evidence: 'T8_gsap_lottie' },
+  { template: 'T9', file: 'T9_sculta_cad.mp4', manifest: 't9_demo.json', w: 1280, h: 720, dur: 6, evidence: 'T9_sculta_cad' },
 ];
 
 function run(cmd, args, opts = {}) {
@@ -108,5 +109,5 @@ audit.all_pass = audit.gallery.every((g) => g.ok) && Object.values(audit.suites)
 audit.elapsed_s = Math.round((Date.now() - started) / 100) / 10;
 mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
 writeFileSync(REPORT_PATH, JSON.stringify(audit, null, 2), 'utf8');
-console.log(`\n[verify-all] ALL PASS=${audit.all_pass} gallery=${audit.gallery.filter((g) => g.ok).length}/8 elapsed=${audit.elapsed_s}s report=${REPORT_PATH}`);
+console.log(`\n[verify-all] ALL PASS=${audit.all_pass} gallery=${audit.gallery.filter((g) => g.ok).length}/9 elapsed=${audit.elapsed_s}s report=${REPORT_PATH}`);
 process.exit(audit.all_pass ? 0 : 1);

@@ -1,0 +1,6 @@
+units("mm")
+bracket_shell = box(64, 40, 8, z0=0)
+  | mat("housing", color=(0.2,0.24,0.3), metallic=0.8, roughness=0.4)
+  | bevel(all, 1.5)
+  | cut(box(40, 22, 12), at=[(0,0,4)])
+  | cut(cyl(6, 14), at=[(-24,-12,4),(-24,12,4),(24,-12,4),(24,12,4)])

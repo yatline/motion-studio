@@ -8,6 +8,7 @@ import { renderRemotion_t8 } from './remotion-t8.mjs';
 import { renderManimScene } from './manim.mjs';
 import { renderRemotion_t7 } from './remotion-t7.mjs';
 import { renderBlenderScene } from './blender.mjs';
+import { renderScultaCadScene } from './sculta-cad.mjs';
 
 export const ENGINES = {
   'remotion-t1': renderRemotionT1Scene,
@@ -19,6 +20,7 @@ export const ENGINES = {
   manim: renderManimScene,
   'remotion-t7': renderRemotion_t7,
   blender: renderBlenderScene,
+  'sculta-cad': renderScultaCadScene,
 };
 
 export function getEngine(name) {

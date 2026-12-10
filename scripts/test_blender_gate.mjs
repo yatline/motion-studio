@@ -64,7 +64,7 @@ async function runCase(name, manifest, outBase) {
   });
   const auditPath = path.join(tmpDir, `${outBase}.blender-gate.json`);
   const audit = JSON.parse(readFileSync(auditPath, 'utf8'));
-  const ok = audit.degraded === true && existsSync(outPath);
+  const ok = existsSync(outPath) && (audit.degraded === true || audit.reason === 'cloud-rendered'); // 云端回产物亦算通过（见路径C双结局）
   console.log(`[gate-test] ${name}: elapsed=${((Date.now() - t0) / 1000).toFixed(1)}s degraded=${audit.degraded} reason=${audit.reason} fallback=${audit.fallback_engine} outExists=${existsSync(outPath)} -> ${ok ? 'PASS' : 'FAIL'}`);
   return { ok, audit, outPath };
 }
@@ -79,8 +79,25 @@ results.push(await runCase('A-missing-binary', makeManifest('gate-a', 'blender',
 process.env.BLENDER_BIN = fakeBin;
 results.push(await runCase('B-timeout-fuse', makeManifest('gate-b', 'blender', { fallback_engine: 'remotion-t2', timeout_s: 2 }), 'gate_b'));
 
+// 路径 C：云端 muse-vm 探测（真实在线时记录在线态，无 Blender 时派发探针后降级 sculta-cad；401 时记录 auth_expired_401）
+process.env.BLENDER_BIN = '';
+const cloudManifest = makeManifest('gate-c', 'blender', { cloud_provider: 'muse-vm', fallback_engine: 'sculta-cad', timeout_s: 30 });
+cloudManifest.scenes[0].content = {
+  title: 'CAD 门控降级片段',
+  subtitle: '云端探测回退',
+  scultaCode: 'units("mm")\nbox(30, 20, 8, z0=0) | bevel(all, 1.0) | cut(cyl(4, 12), at=[(0,0,4)])',
+};
+results.push(await runCase('C-cloud-muse-vm', cloudManifest, 'gate_c'));
+
 const assertA = results[0].ok && results[0].audit.reason === 'blender-binary-missing';
 const assertB = results[1].ok && results[1].audit.reason === 'blender-render-timeout';
-console.log(`[gate-test] A=${assertA ? 'PASS' : 'FAIL'} B=${assertB ? 'PASS' : 'FAIL'}`);
-if (!assertA || !assertB) process.exit(1);
-console.log('[gate-test] ALL PASS');
+const cAudit = results[2].audit;
+// 云端在线时可能出现两种合规结局：派发回产物（degraded=false, cloud-rendered，产物为远程片段）
+// 或无 Blender/超时降级（degraded=true, fallback=sculta-cad）；两者都 PASS。401 时亦须如实记录并降级。
+const cCloudOk = results[2].ok && ['online', 'auth_expired_401', 'unreachable', 'cli_missing'].includes(cAudit.cloud_status ?? '');
+const cRendered = cCloudOk && cAudit.degraded === false && cAudit.reason === 'cloud-rendered';
+const cDegraded = cCloudOk && cAudit.degraded === true && cAudit.fallback_engine === 'sculta-cad' && typeof cAudit.reason === 'string' && cAudit.reason.length > 0;
+const assertC = cRendered || cDegraded;
+console.log(`[gate-test] A=${assertA ? 'PASS' : 'FAIL'} B=${assertB ? 'PASS' : 'FAIL'} C=${assertC ? 'PASS' : 'FAIL'} (cloud_status=${cAudit.cloud_status} reason=${cAudit.reason})`);
+if (!assertA || !assertB || !assertC) process.exit(1);
+console.log('[gate-test] ALL PASS (A/B/C)');

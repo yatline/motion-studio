@@ -1,0 +1,6 @@
+units("mm")
+base_plate = box(80, 56, 10, z0=0)
+  | mat("anodized", color=(0.16,0.18,0.22), metallic=0.85, roughness=0.35)
+  | bevel(all, 1.2)
+  | cut(cyl(5.5, 14), at=[(-32,-20,5),(-32,20,5),(32,-20,5),(32,20,5)])
+  | cut(cyl(11, 14), at=[(0,0,5)])

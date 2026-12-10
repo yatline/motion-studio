@@ -181,11 +181,11 @@ function scaleScenes(m, targetTotal) {
 
 const TEMPLATE_EVIDENCE = {
   T1: 'T1_kinetic_typo', T2: 'T2_product_anatomy', T3: 'T3_3d_physics_fx', T4: 'T4_manim_math',
-  T5: 'T5_svg_hairline', T6: 'T6_talking_head_captions', T7: 'T7_reference_forensics', T8: 'T8_gsap_lottie',
+  T5: 'T5_svg_hairline', T6: 'T6_talking_head_captions', T7: 'T7_reference_forensics', T8: 'T8_gsap_lottie', T9: 'T9_sculta_cad',
 };
 const TEMPLATE_POSTER_FILE = {
   T1: 'frame_03_t3.75s.png', T3: 'frame_03_t3.16s.png', T4: 'frame_03_t3.16s.png',
-  T5: 'frame_03_t3.16s.png', T6: 'frame_03_t5.00s.png', T7: 'frame_03_t3.75s.png', T8: 'frame_03_t3.16s.png',
+  T5: 'frame_03_t3.16s.png', T6: 'frame_03_t5.00s.png', T7: 'frame_03_t3.75s.png', T8: 'frame_03_t3.16s.png', T9: 'frame_03_t3.75s.png',
 };
 function posterForTemplate(template) {
   const dir = TEMPLATE_EVIDENCE[template];
@@ -218,6 +218,7 @@ async function selectTemplate(template) {
     T6: '竖屏口播卡点字幕',
     T7: '复刻参考视频取证分镜',
     T8: '网页动效卡片',
+    T9: 'CAD 布尔建模机械零件拆解',
   };
   $('promptInput').value = prompts[template] ?? template;
   await doRoute();

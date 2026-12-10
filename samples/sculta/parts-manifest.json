@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-10T04:39:40.426Z",
+  "engine": "sculta-3d",
+  "license": "GPL-3.0-or-later",
+  "parts": [
+    {
+      "file": "base_plate",
+      "ok": true,
+      "ms": 85,
+      "watertight": true,
+      "non_manifold": 0,
+      "genus": 5,
+      "volume": 36835,
+      "size_mm": [
+        80,
+        56,
+        10
+      ],
+      "glb_bytes": 23544,
+      "lint_clean": true
+    },
+    {
+      "file": "lens_barrel",
+      "ok": true,
+      "ms": 38,
+      "watertight": true,
+      "non_manifold": 0,
+      "genus": 1,
+      "volume": 30496,
+      "size_mm": [
+        48,
+        48,
+        46
+      ],
+      "glb_bytes": 12648,
+      "lint_clean": true
+    },
+    {
+      "file": "spur_gear",
+      "ok": true,
+      "ms": 77,
+      "watertight": true,
+      "non_manifold": 0,
+      "genus": 1,
+      "volume": 49953,
+      "size_mm": [
+        80,
+        79.2,
+        14
+      ],
+      "glb_bytes": 66148,
+      "lint_clean": true
+    },
+    {
+      "file": "flange_hub",
+      "ok": true,
+      "ms": 49,
+      "watertight": true,
+      "non_manifold": 0,
+      "genus": 1,
+      "volume": 26812,
+      "size_mm": [
+        60,
+        60,
+        12
+      ],
+      "glb_bytes": 33820,
+      "lint_clean": true
+    },
+    {
+      "file": "bracket_shell",
+      "ok": true,
+      "ms": 32,
+      "watertight": true,
+      "non_manifold": 0,
+      "genus": 1,
+      "volume": 9491,
+      "size_mm": [
+        64,
+        40,
+        8
+      ],
+      "glb_bytes": 19156,
+      "lint_clean": true
+    }
+  ]
+}

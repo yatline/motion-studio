@@ -11,6 +11,13 @@ export const THEMES = {
 
 const RULES = [
   {
+    template: 'T9',
+    engine: 'sculta-cad',
+    keywords: ['cad', 'sculta', '布尔', '建模', '机械零件', '螺纹', '倒角', '硬表面', '3d建模', '参数化'],
+    reason: '命中「CAD/Sculta/布尔建模」信号 → T9 参数化 CAD 模板',
+    aspect: '16:9',
+  },
+  {
     template: 'T6',
     engine: 'remotion-t6',
     keywords: ['口播', '字幕', '卡拉OK', '竖屏', 'talking', 'caption', '配音', '朗读', '逐词'],
@@ -68,7 +75,7 @@ const RULES = [
   },
 ];
 
-const DEFAULT_DURATIONS = { T1: 6, T2: 6, T3: 5, T4: 6, T5: 5, T6: 8, T7: 6, T8: 5 };
+const DEFAULT_DURATIONS = { T1: 6, T2: 6, T3: 5, T4: 6, T5: 5, T6: 8, T7: 6, T8: 5, T9: 6 };
 
 function detectAspect(text, requested) {
   if (requested && ['16:9', '9:16', '4:5', '1:1'].includes(requested)) return requested;
@@ -186,6 +193,8 @@ export function routeIntent(input = {}) {
     scenes = [{ id: 'main', engine: 'remotion-t5', duration_s: dur, transition: { type: 'cut' }, camera: { type: 'static' }, params: { seed: 7 }, content: { caption: '等距线条 · 单线描绘' } }];
   } else if (best.template === 'T7') {
     scenes = [{ id: 'main', engine: 'remotion-t7', duration_s: dur, transition: { type: 'cut' }, camera: { type: 'static' }, params: { variant: 'forensics' }, content: { title: '机器取证 · 分镜拆解', shots: [], beat_times: [], accent_times: [], promptLines: [], bpm: null, mediaLine: '', cutLine: '', footNote: '' } }];
+  } else if (best.template === 'T9') {
+    scenes = [{ id: 'main', engine: 'sculta-cad', duration_s: dur, transition: { type: 'cut' }, camera: { type: 'static' }, params: { script: '../sculta/t9_assembly.sculta', explode: { start: 56, duration: 52, hold: 44, collapse: 28 } }, content: { title: '参数化 CAD · 硬表面建模', subtitle: 'Sculta 编译 → 爆炸拆解', partLabels: { base_plate: '底板 · 四角沉孔 + 中央通孔', flange_hub: '法兰盘 · 六孔阵列 + 倒角', spur_gear: '黄铜齿轮 · 18齿 + 减重孔' } } }];
   } else if (best.template === 'T8') {
     scenes = [{ id: 'main', engine: 'remotion-t8', duration_s: dur, transition: { type: 'cut' }, camera: { type: 'static' }, params: {}, content: {} }];
   }

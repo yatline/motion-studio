@@ -31,6 +31,7 @@ const GALLERY_FILES = [
   { template: 'T6', engine: 'remotion-t6', file: 'T6_talking_head_captions.mp4', title: '竖屏口播 · 卡点字幕' },
   { template: 'T7', engine: 'remotion-t7', file: 'T7_reference_forensics.mp4', title: '参考取证 · 分镜拆解' },
   { template: 'T8', engine: 'remotion-t8', file: 'T8_gsap_lottie.mp4', title: '网页动效 · GSAP×Lottie' },
+  { template: 'T9', engine: 'sculta-cad', file: 'T9_sculta_cad.mp4', title: '参数化 CAD · 硬表面建模' },
 ];
 
 function json(res, status, obj) {

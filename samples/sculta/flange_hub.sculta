@@ -1,0 +1,6 @@
+units("mm")
+flange_hub = cyl(30, 12)
+  | mat("steel", color=(0.55,0.68,0.85), metallic=0.9, roughness=0.25)
+  | bevel(top_rim, 1.4)
+  | cut(cyl(10, 18))
+  | cut(cyl(4.2, 18), at=[(21*cos(2*pi*i/6), 21*sin(2*pi*i/6), 6) for i in range(6)])
