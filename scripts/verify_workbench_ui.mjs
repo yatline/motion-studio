@@ -135,6 +135,14 @@ try {
       if (shot.w <= 1080) {
         const labelH = await page.evaluate(() => document.querySelector('.file-label')?.getBoundingClientRect().height ?? 999);
         assert('upload-label-not-vertical', labelH <= 46, `height=${labelH}`);
+        const overflowOk = await page.evaluate(() => {
+          const box = document.querySelector('.prompt-box')?.getBoundingClientRect();
+          const label = document.querySelector('.file-label')?.getBoundingClientRect();
+          const btn = document.getElementById('forensicsBtn')?.getBoundingClientRect();
+          if (!box || !label || !btn) return false;
+          return label.right <= box.right + 1 && btn.right <= box.right + 1;
+        });
+        assert('upload-no-overflow-1080', overflowOk === true);
       }
       const posterAttr = await page.evaluate(() => document.getElementById('previewVideo')?.getAttribute('poster') ?? '');
       assert(`poster-match:${shot.name}`, /T6_talking_head_captions/.test(posterAttr), posterAttr);
@@ -171,6 +179,21 @@ try {
       const pr = await fetch(`${BASE}${t.posterUrl}`);
       assert(`poster-http:${t.template}`, pr.status === 200, `status=${pr.status}`);
     }
+  }
+  // 上传取证闭环（multipart 上传测试片 → publicBase 落盘可达）
+  try {
+    const samplePath = path.join(ROOT, 'samples/test_tone_2s.mp4');
+    const fd = new FormData();
+    fd.append('file', new Blob([readFileSync(samplePath)]), 'test_tone_2s.mp4');
+    const fr = await fetch(`${BASE}/api/forensics`, { method: 'POST', body: fd });
+    const frData = await fr.json().catch(() => ({}));
+    assert('forensics-upload-ok', fr.status === 200 && !!frData.publicBase, `status=${fr.status} publicBase=${frData.publicBase}`);
+    if (frData.publicBase) {
+      const kf = path.join(ROOT, 'public', frData.publicBase, 'grid_keyframes', 'shot_01_grid.png');
+      assert('forensics-frames-landed', existsSync(kf), kf);
+    }
+  } catch (e) {
+    assert('forensics-upload-ok', false, String(e?.message ?? e).slice(0, 200));
   }
   // Tweakpane 真实挂载探针（经页面内 fetch 已间接证明 app.js 加载；此处再查 vendor 可达）
   const vendor = await fetch(`${BASE}/vendor/tweakpane/tweakpane.js`);

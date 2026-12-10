@@ -1,5 +1,6 @@
 // 时间轴核算自测：xfade 重叠必须被严格扣除，beat/字幕对齐以此为准。
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { buildTimeline, snapDurationToBeat, totalDuration_s, validateManifest } from '../src/schema/validate.mjs';
 
@@ -30,4 +31,17 @@ function srtTimeRef(sec) {
 }
 assert.equal(srtTimeRef(75.5), '00:01:15,500');
 assert.equal(srtTimeRef(3661.25), '01:01:01,250');
+// 缓存防覆盖探针（WP14）：预写标记 GLB 后 ensureBundle 命中缓存不得覆写
+{
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync: rf } = await import('node:fs');
+  const os = await import('node:os');
+  const { ensureBundle } = await import('../src/engines/remotion-shared.mjs');
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'wp14-bundle-'));
+  mkdirSync(path.join(tmp, 'public'), { recursive: true });
+  writeFileSync(path.join(tmp, 'public/sculta_probe.glb'), 'MARKER-WP14');
+  await ensureBundle(tmp);
+  const after = rf(path.join(tmp, 'public/sculta_probe.glb'), 'utf8');
+  assert.equal(after, 'MARKER-WP14');
+  console.log('bundle-cache overwrite-guard PASS');
+}
 console.log('timeline self-test PASS');

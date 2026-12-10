@@ -6,7 +6,7 @@
 //       POST /api/forensics（参考视频/音频上传取证，multipart 解析见下）
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { routeIntent } from '../router/intent.mjs';
@@ -148,6 +148,7 @@ function runChild(job, cmd, args, opts = {}) {
     const child = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, PATH: `${path.join(ROOT, 'bin')}:${process.env.PATH ?? ''}` }, ...opts });
     const started = Date.now();
     const onData = (buf) => {
+      if (opts.silentStdout) return; // verify_video.py 原始 JSON 不进日志，改由 report.json 摘要一行
       for (const line of String(buf).split(/\r?\n/).filter(Boolean)) pushLog(job, line.slice(0, 400));
     };
     child.stdout?.on('data', onData);
@@ -187,7 +188,7 @@ async function runJob(job) {
   // 总长由 cli 的 buildTimeline 决定（已扣 xfade 重叠），从 manifest 场景时长近似：优先用 job 预存的 timeline
   const expectedDur = job.expectedDurationS ?? null;
   if (expectedDur) verifyArgs.push('--expected-duration', String(expectedDur), '--duration-tolerance', '0.35');
-  const verify = await runChild(job, 'python3', verifyArgs);
+  const verify = await runChild(job, 'python3', verifyArgs, { silentStdout: true });
   job.verify_ms = verify.ms;
   const reportPath = path.join(EVIDENCE_DIR, evidenceName, 'report.json');
   if (existsSync(reportPath)) {
@@ -197,6 +198,7 @@ async function runJob(job) {
       job.checks = (rep.checks ?? []).map((c) => ({ name: c.name, pass: c.pass }));
       job.frames = (rep.frames ?? []).map((f) => `/evidence/${evidenceName}/${path.basename(f)}`);
       job.ok = rep.ok === true && verify.code === 0;
+      pushLog(job, `[verify] ok=${rep.ok} ${rep.checks?.filter((c) => c.pass).length ?? 0}/${rep.checks?.length ?? 0} dur=${rep.duration_s}s lufs=${rep.loudness?.mean_volume_db ?? '?'}dB diff=${rep.max_adjacent_frame_diff ?? '?'}`);
     } catch { /* keep */ }
   }
   job.outputUrl = `/gallery/${outRel}`;
@@ -356,7 +358,25 @@ const server = createServer(async (req, res) => {
       });
       if (r.status !== 0) { json(res, 500, { error: 'forensics failed', tail: String(r.stderr ?? '').slice(-1000) }); return; }
       const report = JSON.parse(readFileSync(path.join(packDir, 'forensics.json'), 'utf8'));
-      json(res, 200, { pack: path.relative(ROOT, packDir), report });
+      // 真闭环：关键帧同步到 public/uploads/<packId>/，前端按 publicBase 引用上传帧（非旧示例）
+      const packId = path.basename(packDir);
+      const publicBase = `uploads/${packId}`;
+      const publicDest = path.join(ROOT, 'public', publicBase);
+      mkdirSync(publicDest, { recursive: true });
+      for (const sub of ['grid_keyframes', 'raw_keyframes']) {
+        const srcDir = path.join(packDir, sub);
+        if (existsSync(srcDir)) cpSync(srcDir, path.join(publicDest, sub), { recursive: true });
+      }
+      const promptByShot = {};
+      for (const rel of report.prompts ?? []) {
+        const m = /shot(\d+)/.exec(rel);
+        const key = m ? String(parseInt(m[1], 10)) : null;
+        if (!key) continue;
+        try {
+          promptByShot[key] = readFileSync(path.join(packDir, rel), 'utf8').split('\n').filter((l) => l.trim()).slice(0, 4);
+        } catch { /* ignore missing prompt */ }
+      }
+      json(res, 200, { pack: path.relative(ROOT, packDir), publicBase, promptByShot, report });
       return;
     }
     json(res, 404, { error: `no route: ${req.method} ${pathname}` });

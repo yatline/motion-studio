@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T12:03:53.355Z",
+  "generated_at": "2026-12-10T12:18:31.890Z",
   "root": "/home/ytl/Projects/_worktrees/motion-studio-dev",
   "gallery": [
     {
@@ -117,7 +117,7 @@
         "mean_volume_db": -16.5,
         "max_volume_db": -1.5
       },
-      "max_adjacent_frame_diff": 11.453,
+      "max_adjacent_frame_diff": 11.327,
       "checks_passed": 12,
       "checks_total": 12
     },
@@ -176,20 +176,20 @@
   "suites": {
     "timeline": {
       "exit": 0,
-      "ms": 92,
-      "tail": "  ] | } | timeline self-test PASS"
+      "ms": 285,
+      "tail": "[remotion-cache] hit 56ba7dac73fda792 -> /tmp/wp14-bundle-B29zKe | bundle-cache overwrite-guard PASS | timeline self-test PASS"
     },
     "blender-gate": {
       "exit": 0,
-      "ms": 79631,
+      "ms": 81216,
       "tail": "[Tab 2, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. | [Tab 3, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. | [Tab 0, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
     },
     "workbench-ui": {
       "exit": 0,
-      "ms": 20830,
-      "tail": "PASS t9-web-compile-path :: /home/ytl/Projects/_worktrees/motion-studio-dev/samples/sculta/t9_assembly.sculta |  | [verify-workbench] 46/46 passed"
+      "ms": 23721,
+      "tail": "PASS t9-web-compile-path :: /home/ytl/Projects/_worktrees/motion-studio-dev/samples/sculta/t9_assembly.sculta |  | [verify-workbench] 49/49 passed"
     }
   },
   "all_pass": true,
-  "elapsed_s": 110.6
+  "elapsed_s": 115.4
 }

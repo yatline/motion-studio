@@ -22,3 +22,4 @@ outputs/cache/web-uploads/
 outputs/gallery/web_*.mp4
 outputs/evidence/web_j*/
 outputs/cache/remotion-bundle/
+public/uploads/

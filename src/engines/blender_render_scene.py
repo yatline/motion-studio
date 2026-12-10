@@ -199,6 +199,10 @@ def main():
             except Exception:
                 pass
             scene.eevee.use_shadows = True
+            try:
+                scene.eevee.shadow_resolution_scale = 0.75
+            except Exception:
+                pass
             scene.eevee.use_gtao = False
         except Exception:
             pass

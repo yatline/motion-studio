@@ -52,8 +52,13 @@ export function ensureBundle(bundleDir) {
     const cachedDir = path.join(CACHE_ROOT, hash);
     const cachedBundleJs = path.join(cachedDir, 'bundle.js');
     if (existsSync(cachedBundleJs)) {
-      // 命中：拷到本次 bundleDir（含 public 静态文件），零 Webpack 开销
-      cpSync(cachedDir, bundleDir, { recursive: true });
+      // 命中：拷到本次 bundleDir（force:false 保护本次预写入的动态 GLB 不被旧缓存覆写）
+      cpSync(cachedDir, bundleDir, { recursive: true, force: false });
+      // 同步仓库 ROOT/public 最新静态资产（如刚取证的新关键帧），同样不覆盖已存在动态文件
+      const rootPublic = path.join(ROOT, 'public');
+      if (existsSync(rootPublic)) {
+        cpSync(rootPublic, path.join(bundleDir, 'public'), { recursive: true, force: false });
+      }
       const p = Promise.resolve(bundleDir);
       bundleCache.set(bundleDir, p);
       console.log(`[remotion-cache] hit ${hash} -> ${bundleDir}`);
@@ -61,7 +66,18 @@ export function ensureBundle(bundleDir) {
     }
     const p = bundle({ entryPoint: ENTRY, outDir: bundleDir }).then(async (serveUrl) => {
       mkdirSync(cachedDir, { recursive: true });
-      cpSync(bundleDir, cachedDir, { recursive: true });
+      // 写缓存时排除动态产物（sculta 编译 GLB 与上传目录），防旧场景资产污染缓存
+      cpSync(bundleDir, cachedDir, {
+        recursive: true,
+        filter: (src) => {
+          const rel = path.relative(bundleDir, src);
+          if (!rel || rel === '.') return true;
+          const parts = rel.split(path.sep);
+          if (parts[0] === 'public' && parts[1] === 'uploads') return false;
+          if (parts[0] === 'public' && /^sculta_.*\.glb$/.test(parts[1] ?? '')) return false;
+          return true;
+        },
+      });
       console.log(`[remotion-cache] miss ${hash} built + cached`);
       return serveUrl;
     });

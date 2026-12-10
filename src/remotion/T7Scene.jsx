@@ -43,7 +43,7 @@ export const T7Scene = (props) => {
   const accentPulse = lastAccent === undefined ? 0 : Math.exp(-(t - lastAccent) * 5);
   const bpmFlash = Math.max(beatPulse * 0.55, accentPulse);
 
-  const scrollY = interpolate(frame, [20, 165], [0, -118], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.4, 0, 0.2, 1) });
+  const scrollY = interpolate(frame, [20, 165], [0, -86], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.4, 0, 0.2, 1) });
 
   return (
     <AbsoluteFill style={{ backgroundColor: theme.bg, fontFamily: FONT }}>
@@ -77,7 +77,7 @@ export const T7Scene = (props) => {
           </div>
           <div style={{ color: theme.muted, fontSize: 20, marginTop: 6 }}>{props.cutLine ?? '切点 —'}</div>
 
-          <div style={{ marginTop: 26, display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
             <div style={{ width: 16, height: 16, borderRadius: '50%', backgroundColor: theme.accent2, opacity: 0.25 + bpmFlash * 0.75, transform: `scale(${1 + bpmFlash * 0.7})` }} />
             <div style={{ color: theme.fg, fontSize: 30, fontWeight: 800, fontFamily: 'monospace' }}>{props.bpm ? `${props.bpm} BPM` : 'BPM —'}</div>
             <div style={{ color: theme.muted, fontSize: 18 }}>节拍 {beats.length} · 强拍 {accents.length}</div>
@@ -88,7 +88,7 @@ export const T7Scene = (props) => {
             ))}
           </div>
 
-          <div style={{ color: theme.muted, fontSize: 16, letterSpacing: '0.3em', marginTop: 30 }}>SHOTS</div>
+          <div style={{ color: theme.muted, fontSize: 16, letterSpacing: '0.3em', marginTop: 18 }}>SHOTS</div>
           {shots.map((s, i) => (
             <div key={i} style={{ marginTop: 14, backgroundColor: i === shotIdx ? `${theme.accent}22` : 'rgba(255,255,255,0.03)', border: `1px solid ${i === shotIdx ? theme.accent : 'rgba(255,255,255,0.08)'}`, borderRadius: 16, padding: '14px 18px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -103,11 +103,12 @@ export const T7Scene = (props) => {
             </div>
           ))}
 
-          <div style={{ color: theme.muted, fontSize: 16, letterSpacing: '0.3em', marginTop: 30 }}>REPLICATION PROMPT · seg_{String(shot?.shot ?? 1).padStart(2, '0')}</div>
-          <div style={{ marginTop: 12, backgroundColor: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '16px 18px' }}>
-            {(props.promptByShot?.[String(shot?.shot ?? 1)] ?? promptLines).map((line, i) => (
+          <div style={{ color: theme.muted, fontSize: 16, letterSpacing: '0.3em', marginTop: 18 }}>REPLICATION PROMPT · seg_{String(shot?.shot ?? 1).padStart(2, '0')}</div>
+          <div style={{ marginTop: 12, backgroundColor: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '12px 16px' }}>
+            {((props.promptByShot?.[String(shot?.shot ?? 1)] ?? promptLines).slice(0, 4)).map((line, i) => (
               <div key={i} style={{ color: theme.fg, fontSize: 16.5, lineHeight: 1.4, fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>{line}</div>
             ))}
+            <div style={{ color: theme.muted, fontSize: 15, marginTop: 6, fontFamily: 'monospace' }}>…</div>
           </div>
           <div style={{ color: theme.muted, fontSize: 17, marginTop: 18, lineHeight: 1.6 }}>{props.footNote ?? ''}</div>
         </div>

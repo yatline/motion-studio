@@ -387,3 +387,12 @@ T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二
 - **T2/T7/T10 精修**：T2 引线方向符号翻正（向外展开零穿插，目检中部不再交叉）；T7 右栏字号/间距/滚动行程收紧（顶行 1280x720 与底部 Prompt 全文零裁切，顶部无残点）；T10 解除 `max(4, samples)` 钳位为 `max(1, samples)` 并关 GTAO——三组实测（taa4/gtao 开·关、taa2/关）：单帧 0.76/0.76/0.59s，taa4 关 GTAO 噪点目检与开 GTAO 无显著差异且速度持平，定版 taa2 关 GTAO（全长 86.6s，§render 82.7s，较 WP9 的 190s 降幅 54%，仍略超 90s 红线：含启动约 5s 的 SwiftShader 上限，已如实记录）。
 - **验收补强**：`verify_workbench_ui.mjs` 新增 HEAD 无 body、路由后 poster 匹配 T6、1080 上传 label 高度 ≤46、Web 路由 T9 编译闭环四条断言；全量 `verify_all_gallery` 10/10 + timeline/blender-gate(A/B/C/D)/workbench-ui 全绿（`ALL PASS=true`，110.6s）。
 
+
+### WP14 收口（总监工派单，2026-12-10 完成）
+- **缓存防覆盖**：写缓存时排除 `public/sculta_*.glb` 与 `public/uploads/`；命中恢复用 `force:false` 保护已预写入的动态 GLB，并同步 `ROOT/public` 最新资产（不覆盖动态文件）。`test_timeline` 内嵌探针实测标记文件未被覆写 PASS。
+- **上传取证真闭环**：`/api/forensics` 完成后把关键帧同步至 `public/uploads/<packId>/` 并返回 `publicBase` + `promptByShot`（每镜头前 4 行）；前端回填改用 `${publicBase}/${grid_frame}` 并填充 `promptByShot/promptLines`，不再指向旧示例帧。E2E 断言以 `test_tone_2s.mp4` 实测上传→200→关键帧真实落盘（`public/uploads/pack_*/grid_keyframes/shot_01_grid.png`），测试临时目录已清。
+- **1080 防越界与日志清爽**：上传行改 `.upload-actions` 类（宽屏横排、≤1180px 允许换行并收紧内边距），验收断言双按钮 `right ≤ prompt-box.right+1px` 且 label 高 ≤46；`verify_video.py` 原始 JSON 不再进队列日志，改为一行摘要 `[verify] ok=… 12/12 …`。
+- **T7 底行零裁切**：Prompt 限 4 行+省略号收尾，右栏间距/字号/滚动行程序列精修（-118→-86px），目检 frame_04 底行完整无半截字、顶部无残点。
+- **T10 阴影单帧探针**：新增 `scene.eevee.shadow_resolution_scale=0.75`（守卫式设置）；3 帧探针渲染通畅，金属噪点目检与现行 taa2 无显著差异变化，故保持现行 86.6s 成片不变（未盲目重渲）；结论记入本节，不以低画质冒充提质。
+- **总检**：`verify_all_gallery` 10/10 + timeline/blender-gate(A/B/C/D)/workbench-ui(49/49 含 HEAD/poster匹配/1080防越界/T9编译闭环/上传取证落盘）全绿，115.4s；生产 7788 已重启验 10 模板 + HEAD/Range 正常。
+

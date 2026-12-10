@@ -392,13 +392,15 @@ async function doForensics() {
         sc.content = sc.content ?? {};
         sc.content.shots = (r.shots ?? []).map((sh) => ({
           shot: sh.shot, start_s: sh.start_s, end_s: sh.end_s, tier: sh.tier,
-          motion_strength: sh.motion_strength, gridImage: sh.grid_frame ? `reference_pack/${sh.grid_frame}` : '',
+          motion_strength: sh.motion_strength, gridImage: sh.grid_frame ? `${res.publicBase ?? 'reference_pack'}/${sh.grid_frame}` : '',
         }));
         sc.content.beat_times = r.audio?.beat_times ?? [];
         sc.content.accent_times = r.audio?.accent_times ?? [];
         sc.content.bpm = r.audio?.bpm ?? null;
         sc.content.mediaLine = r.media ? `${r.media.width}x${r.media.height} · ${r.media.fps}fps · ${r.media.duration_s}s · ${r.media.video_codec}` : '';
         sc.content.cutLine = `切镜点 ${(r.cuts_s ?? []).map((c) => `${Number(c).toFixed(1)}s`).join(', ') || '—'}`;
+        sc.content.promptByShot = res.promptByShot ?? {};
+        sc.content.promptLines = res.promptByShot?.['1'] ?? sc.content.promptLines ?? [];
         if (m.audio) { m.audio.bpm = r.audio?.bpm ?? m.audio.bpm; m.audio.beat_times = sc.content.beat_times; }
         syncManifestToJson();
         renderSceneList();
