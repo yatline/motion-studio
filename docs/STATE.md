@@ -368,3 +368,9 @@ T7 23.4s · T3 重渲 46.5s · T5 重渲 20.1s · T8 重渲 20.5s（终版含二
 ### P2 文档对齐
 - README 速查表重排为 T1→T10 顺序并同步十片口径；`package.json` 描述与 `workbench/verify:all/verify:ui` 快捷脚本补齐；STATE 07 行状态同步为已验证。
 
+
+### WP11 自主巡检（总监工额度窗口期自驱，2026-12-10）
+- 服务端：删除未用 `spawnSync` import（forensics 已异步化）；静态伺服补 Range 后缀形式 `bytes=-N`（实测 206），与浏览器/media 定位兼容。
+- T10 渲染基准补测：EEVEE taa2 单帧 0.73s（与 taa4 的 0.75s 基本持平，瓶颈在启动/场景构建而非采样），画面噪点目检与 taa4 无显著差异；默认 samples 维持 4（质量优先），taa2 档位记为后续可选（改 manifest `params.samples=2` 即可，脚本已接通）。
+- 结论：无新增功能缺口；本轮仅服务端清理+基准记录，证据以 WP10 验收为准。额度恢复后本节交总监工复审转 WP12。
+

@@ -5,7 +5,7 @@
 //       GET /api/jobs/:id · GET /gallery/*.mp4 · GET /evidence/... · GET /vendor/tweakpane/*
 //       POST /api/forensics（参考视频/音频上传取证，multipart 解析见下）
 import { createServer } from 'node:http';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,8 +67,16 @@ function serveFile(req, res, filePath, contentType) {
   if (range) {
     const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
     if (m) {
-      const start = m[1] ? parseInt(m[1], 10) : 0;
-      const end = m[2] ? parseInt(m[2], 10) : st.size - 1;
+      let start;
+      let end;
+      if (!m[1] && m[2]) {
+        const suffix = parseInt(m[2], 10);
+        start = Math.max(0, st.size - suffix);
+        end = st.size - 1;
+      } else {
+        start = m[1] ? parseInt(m[1], 10) : 0;
+        end = m[2] ? parseInt(m[2], 10) : st.size - 1;
+      }
       if (start > end || start >= st.size) {
         res.writeHead(416, { 'Content-Range': `bytes */${st.size}` });
         res.end();

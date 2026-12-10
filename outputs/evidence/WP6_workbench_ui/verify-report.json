@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T09:19:21.271Z",
+  "generated_at": "2026-12-10T09:22:07.742Z",
   "base": "http://127.0.0.1:7789",
   "passed": 41,
   "total": 41,
@@ -72,7 +72,7 @@
     {
       "name": "screenshot:ui_1440x900.png",
       "pass": true,
-      "detail": "size=225386"
+      "detail": "size=227336"
     },
     {
       "name": "tweakpane-mounted:ui_1440x900.png",
@@ -87,7 +87,7 @@
     {
       "name": "screenshot:ui_1080x760.png",
       "pass": true,
-      "detail": "size=156128"
+      "detail": "size=156443"
     },
     {
       "name": "tweakpane-mounted:ui_1080x760.png",
