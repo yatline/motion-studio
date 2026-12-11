@@ -81,7 +81,9 @@ docs/STATE.md    完整状态账本（已验证/降级/未验证边界）
 - 质检不过：看 `outputs/evidence/<模板>/report.json` 的失败项，改 manifest 后重渲；不要绕验收器改参数硬过。
 - 想回到某个已验收基线：按 `docs/STATE.md` 中各 WP 的 commit 记录检出对应工作包（如 WP3 `0a715f0`、WP6 `1dd966e`）。
 
-## 许可证注意事项（重要）
+## 许可证与来源致谢（重要）
+
+完整 21 个上游开源项目来源、GitHub 链接与引用方式见 [CREDITS.md](CREDITS.md)。
 
 - **Sculta（sculta-3d）为 GPL-3.0-or-later**（纯 Rust/WASM CAD 内核；分发本工作台时需保留其 LICENSE 与源码获取方式，见 `node_modules/sculta-3d/LICENSE`）。
 - **Remotion 为自定义许可**（非 OSI 开源）：个人、≤3 名员工组织、非营利、评估用途可免费商用；超出需 Company License。商用规模化前先核资格（见 `node_modules/remotion/LICENSE.md`）。
