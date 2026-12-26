@@ -1,45 +1,46 @@
 # Motion Studio — 通用动效与自动视频工作台
 
-一句话说清：**你说想要什么样的视频，它就自动路由到合适的引擎、排好分镜、串行渲染出片，并用客观验收器逐片质检。** 全部在本机完成（无独显也能跑，软件渲染兜底），原素材只读不覆盖。
+输入一段需求，工作台会推荐模板、生成分镜、按队列渲染，并用 FFmpeg 检查成片的规格、音轨和画面变化。也可直接编辑 JSON 分镜文件，让同一套输入重复出片。
 
-## 这是什么 / 解决什么问题
+## 在 Linux 上开始使用
 
-刷到想复刻的爆款、想给产品做爆炸拆解、想把一句话变成卡点字幕……过去要拼五六个工具手动对时间轴。本工作台把这件事收成一条线：
-
-- **统一契约 `manifest.json`**：所有类型（动力字、3D 拆解、物理粒子、数学动画、SVG 线条、口播字幕、参考取证、网页动效）先写成一份 manifest，引擎只认契约；
-- **确定性渲染**：Remotion 逐帧驱动（物理预计算快照、GSAP 时间牌、Lottie 逐帧步进），同一输入永远得到同一输出帧；
-- **终合成一套**：FFmpeg 拼接/转场（xfade 重叠严格核算）+ 双轨混音（人声优先 sidechain）+ loudnorm 响度 + faststart；
-- **客观验收**：每片自动跑 `verify_video.py` 12 项硬检查（规格/解码/响度/非黑屏/帧动态……），黑屏与死帧当场拦截。
-
-## 一键启动工作台（推荐入口）
+准备 Node.js 20 或更高版本、npm、Python 3.10 或更高版本，以及支持 libx264 和 AAC 的 FFmpeg。确保终端能运行 `ffmpeg` 和 `ffprobe`。如使用本地工具，可将它们放在项目的 `bin/` 中，并在当前终端执行 `export PATH="$PWD/bin:$PATH"`。这两个程序和本机符号链接均不纳入版本控制。
 
 ```bash
-./start-workbench.sh          # 默认 http://127.0.0.1:7788（PORT 环境变量可覆盖）
+npm ci
+npm run workbench
 ```
 
-打开浏览器后：左栏输入一句话（如「竖屏口播卡点字幕」「镜头爆炸拆解」）→ 点「智能路由」自动选模板并生成分镜；右栏 Tweakpane 拖拽微调画幅/主题/人格/BPM/文案；点「渲染出片」走串行队列，完成后自动质检并播放。左侧画廊 T1–T10 一键切换浏览；上传参考视频可走机器取证。
+打开 [本机工作台](http://127.0.0.1:7788)，输入「动力字标题」并点击「智能路由」，检查生成的分镜，再点「渲染出片」。修改端口可运行 `PORT=7789 npm run workbench`。仓库保留测试样片和验收截图，完整画廊需要在本机渲染。
 
-> 端口纪律：工作台只用 **7788**，不碰 8931（照片工作台）、5199（OpenChatCut）、6767（Paseo）、8787。服务是 Node 原生 http 零框架，冷启 <1s。
+Manim、语音转写和参考视频分析等功能需要额外的 Python 依赖。运行 `bash scripts/setup_python.sh` 将创建项目内的 `.venv`，并下载包含 CPU 版 PyTorch 在内的依赖。安装脚本沿用当前终端的代理设置。浏览器渲染优先使用系统 Chrome，Blender 模板需要另装 Blender。
 
-## CLI 常用命令
+## 命令行示例
 
 ```bash
-# 渲染任意 manifest（唯一契约入口）
+# 按示例分镜生成一条视频
 node src/cli.mjs render samples/manifests/t1_demo.json --out outputs/gallery/T1_kinetic_typo.mp4
 
-# 参考视频机器取证（切镜/网格/BPM/分段提示词包）
-node src/cli.mjs forensics <input.mp4> --out-dir <pack_dir>
+# 检查成片
+python3 scripts/verify_video.py outputs/gallery/T1_kinetic_typo.mp4 --expected-width 1280 --expected-height 720 --expect-audio
 
-# 客观验收一条成片
-python3 scripts/verify_video.py <video.mp4> --expected-width 1280 --expected-height 720 --expect-audio
-
-# 全画廊总验收（自动补渲缺片 + 8 片验收 + 3 套子测试）
-node scripts/verify_all_gallery.mjs
-
-# 环境复现（Node 依赖见 package-lock.json；Python 依赖在项目内 .venv）
-npm install
-bash scripts/setup_python.sh
+# 提取切镜点、网格关键帧、BPM 和分段提示词
+node src/cli.mjs forensics input.mp4 --out-dir outputs/work/pack
 ```
+
+在生成的资料包中，将分段视频放到 `segments/`，按 `seg_01.mp4`、`seg_02.mp4` 依次命名，再运行包中的 `concat_segments.sh`。它按编号排序，在包内生成 `merged.mp4`。复制到其他电脑时请保留目录结构，并确保 FFmpeg 在 PATH 中，或用环境变量 `FFMPEG` 指定可执行文件的绝对路径。
+
+## 如何验证
+
+| 命令 | 覆盖范围 |
+| --- | --- |
+| `npm run verify:test` | 生成两秒测试图与正弦音，使用标准库和 FFmpeg 检查。文件和报告写在 `outputs/tmp/` 下。 |
+| `python3 scripts/test_reference_pack.py` | 在临时目录检查空目录提示、分段顺序和合并时长。 |
+| `npm run verify:timeline` | 检查转场、字幕边界和 Remotion 打包缓存，首次执行需要构建前端。 |
+| `npm run verify:ui` | 在 7789 端口检查工作台界面。 |
+| `npm run verify:all` | 补渲缺失样片，检查 T1 至 T10，并运行时间轴、Blender 与工作台测试。 |
+
+完整验收会重新生成报告，可能覆盖 `outputs/evidence/` 下的已有记录。Blender 测试包含可调用 Muse 云端的用例，选择 Openverse 音源时也需要联网。仅做本地基础验证时，运行表中前三项即可。提交新增报告前请检查是否包含本机路径或私人素材。
 
 ## 十大模板速查（T1–T10）
 
@@ -90,9 +91,3 @@ docs/STATE.md    完整状态账本（已验证/降级/未验证边界）
 - **GSAP** 为 Standard no-charge license（含全部插件免费，见 npm 包声明）。
 - **Openverse** 代码 MIT，但**每条音频自带 license**：工作台已强制白名单过滤（仅 cc0/pdm/by/by-sa，剔除一切 by-nc/by-nd），署名台账在 `outputs/cache/openverse/attribution.json`，成片画面底部同步署名。
 - 其余核心栈（Three.js、Motion、Manim、librosa、WhisperX 等）见 `docs/STATE.md` 20 工具核验表；技法类 skill 仓的规则吸收已注明出处（`docs/presets-from-skills.md`），其中 `remotion-dev/skills` 仓库无 LICENSE，仅吸收结构做法。
-
----
-
-- 主仓库基线（仅合入已通过监工真实验收的工作包）：`/home/ytl/Projects/motion-studio` (`main`)
-- 隔离开发 Worktree：`/home/ytl/Projects/_worktrees/motion-studio-dev` (`feat/workbench`)
-- 生产保护边界：严禁修改 `/home/ytl/Projects/ai-auto-clip`（含 8931 照片工作台与 5199 OpenChatCut）及 `/home/ytl/Projects/paseo`。

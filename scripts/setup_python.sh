@@ -3,8 +3,6 @@
 # 注意 whisperx 以 --no-deps 安装以避开其默认 CUDA torch 依赖链，torch 走 CPU 索引。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-export HTTP_PROXY="${HTTP_PROXY:-http://127.0.0.1:7897}"
-export HTTPS_PROXY="${HTTPS_PROXY:-http://127.0.0.1:7897}"
 
 python3 -m venv "$ROOT/.venv"
 "$ROOT/.venv/bin/python" -m pip install -q --upgrade pip

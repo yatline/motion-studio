@@ -79,8 +79,18 @@ export function validateManifest(manifest) {
   if (manifest.scenes[0]?.transition?.type && manifest.scenes[0].transition.type !== 'cut') {
     errors.push('首个场景的 transition 必须为 cut');
   }
-  // 字幕时间单调与边界（绝对输出时间轴，总长已扣 xfade 重叠）
-  const totalS = buildTimeline(manifest).total_s;
+  // 使用合成阶段相同的帧数校验。正秒数可能不足一帧，长转场会让后一个镜头提前到前一个镜头之前。
+  const timeline = buildTimeline(manifest);
+  for (const [i, row] of timeline.scenes.entries()) {
+    if (row.durationFrames < 1) errors.push(`scenes[${i}] 时长不足一帧`);
+    if (i === 0 || manifest.scenes[i].transition?.type !== 'fade') continue;
+    const limit = Math.min(row.durationFrames, timeline.scenes[i - 1].durationFrames);
+    if (row.overlapInFrames < 1 || row.overlapInFrames > limit) {
+      errors.push(`scenes[${i}] 淡入淡出时长至少为一帧，且不能超过相邻镜头的时长`);
+    }
+  }
+  // 字幕时间区间与绝对输出边界（总长已扣 xfade 重叠）。
+  const totalS = timeline.total_s;
   for (const sub of manifest.audio?.subtitles ?? []) {
     if (sub.end_s <= sub.start_s) errors.push(`subtitles 时间区间无效: ${sub.start_s} -> ${sub.end_s}`);
     if (sub.end_s > totalS + 0.05) errors.push(`subtitles end_s=${sub.end_s} 超出总时长 ${totalS.toFixed(2)}s（含 xfade 重叠已扣）`);

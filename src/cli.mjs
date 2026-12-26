@@ -166,22 +166,18 @@ async function main() {
   }
 
   // 3) FFmpeg 终合成（滤镜脚本参数直传；FFmpeg 9 已移除 -filter_complex_script）
-  const segDurS = timeline.scenes.map((s) => s.duration_s);
   const lines = [];
   lines.push(`[0:v]settb=AVTB,setsar=1,fps=${fps},format=yuv420p,scale=w=iw:h=ih:in_range=full:out_range=tv[s0]`);
   let curLabel = 's0';
-  let curDur = segDurS[0];
   for (let i = 1; i < segments.length; i++) {
     lines.push(`[${i}:v]settb=AVTB,setsar=1,fps=${fps},format=yuv420p,scale=w=iw:h=ih:in_range=full:out_range=tv[s${i}]`);
-    const tr = manifest.scenes[i].transition ?? { type: 'cut' };
-    if (tr.type === 'fade') {
-      const d = tr.duration_s ?? 0.4;
-      const offset = Math.max(0, curDur - d);
-      lines.push(`[${curLabel}][s${i}]xfade=transition=fade:duration=${d}:offset=${offset.toFixed(3)}[v${i}]`);
-      curDur = curDur + segDurS[i] - d;
+    // 使用与字幕、音轨相同的帧时间轴，避免每次转场重复按原始秒数扣除而累积偏移。
+    const { overlapInFrames, start_s } = timeline.scenes[i];
+    if (overlapInFrames > 0) {
+      const duration = (overlapInFrames / fps).toFixed(6);
+      lines.push(`[${curLabel}][s${i}]xfade=transition=fade:duration=${duration}:offset=${start_s.toFixed(6)}[v${i}]`);
     } else {
       lines.push(`[${curLabel}][s${i}]concat=n=2:v=1:a=0[v${i}]`);
-      curDur += segDurS[i];
     }
     curLabel = `v${i}`;
   }

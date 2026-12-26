@@ -1,5 +1,5 @@
 {
-  "input": "/home/ytl/Projects/_worktrees/motion-studio-dev/samples/audio/jfk_8s.wav",
+  "input": "samples/audio/jfk_8s.wav",
   "model": "tiny",
   "method": "whisperx-align",
   "language": "en",

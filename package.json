@@ -9,7 +9,7 @@
   },
   "scripts": {
     "probe:node": "node scripts/probe_node.mjs",
-    "verify:test": "bash scripts/make_synthetic_test.sh && python3 scripts/verify_video.py samples/test_tone_2s.mp4 --expected-width 640 --expected-height 360 --expected-duration 2.0 --expect-audio",
+    "verify:test": "bash scripts/make_synthetic_test.sh outputs/tmp/test_tone_2s.mp4 && python3 scripts/verify_video.py outputs/tmp/test_tone_2s.mp4 --evidence-dir outputs/tmp/test_tone_2s --expected-width 640 --expected-height 360 --expected-duration 2.0 --expect-audio",
     "workbench": "./start-workbench.sh",
     "verify:all": "node scripts/verify_all_gallery.mjs",
     "verify:ui": "PORT=7789 node scripts/verify_workbench_ui.mjs",

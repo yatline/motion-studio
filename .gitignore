@@ -1,5 +1,14 @@
-node_modules/
-.venv/
+# Also match symlinks used in shared development worktrees.
+node_modules
+.venv
+/bin/ffmpeg
+/bin/ffprobe
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
 __pycache__/
 *.pyc
 outputs/tmp/
@@ -11,7 +20,7 @@ outputs/probes/manim_media/
 outputs/probes/jfk.flac
 outputs/evidence/test_tone_neg/
 outputs/probes/click_120bpm_4s.wav
-outputs/gallery/*.mp4
+/outputs/gallery
 outputs/work/
 outputs/cache/openverse/*.mp3
 outputs/cache/openverse/*.ogg
@@ -19,7 +28,9 @@ outputs/cache/openverse/*.wav
 public/reference_pack/grid_keyframes/*.png
 outputs/work/web-renders/
 outputs/cache/web-uploads/
-outputs/gallery/web_*.mp4
 outputs/evidence/web_j*/
 outputs/cache/remotion-bundle/
 public/uploads/
+/samples/reference_pack/segments
+/samples/reference_pack/filelist.txt
+/samples/reference_pack/merged.mp4

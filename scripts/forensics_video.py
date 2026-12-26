@@ -23,8 +23,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FFMPEG = str(ROOT / "bin" / "ffmpeg")
-FFPROBE = str(ROOT / "bin" / "ffprobe")
+FFMPEG = "ffmpeg"
+FFPROBE = "ffprobe"
 os.environ["PATH"] = f"{ROOT / 'bin'}:{os.environ.get('PATH', '')}"
 
 
@@ -208,17 +208,28 @@ def build_prompts(media: dict, shots_info: list[dict], audio: dict, pack: Path) 
 """
         (prompts_dir / f"{seg['seg']}_shot{seg['shot']:02d}.txt").write_text(body, encoding="utf-8")
     concat = pack / "concat_segments.sh"
-    lines = [
-        "#!/usr/bin/env bash",
-        "# 分段成片（≤10s 生成后）一键拼接：把各段 mp4 放到 segments/ 后执行本脚本。",
-        "set -euo pipefail",
-        "cd \"$(dirname \"$0\")\"",
-        "ls segments/seg_*.mp4 >/dev/null 2>&1 || { echo 'segments/ 下尚无生成分段，请先按 prompts/ 手动生成'; exit 1; }",
-        "for f in segments/seg_*.mp4; do echo \"file '$(basename \"$f\")'\"; done > filelist.txt",
-        f"\"{FFMPEG}\" -y -v error -f concat -safe 0 -i filelist.txt -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -movflags +faststart merged.mp4",
-        "echo done merged.mp4",
-    ]
-    concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    concat.write_text(r"""#!/usr/bin/env bash
+# 将 segments/seg_01.mp4 等文件按编号拼接，支持将整个资料包移至另一台电脑。
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+shopt -s nullglob
+clips=(segments/seg_*.mp4)
+if (( ${#clips[@]} == 0 )); then
+  echo 'segments/ 下尚无生成分段，请先按 prompts/ 手动生成' >&2
+  exit 1
+fi
+for clip in "${clips[@]}"; do
+  if [[ ! "$clip" =~ ^segments/seg_[[:alnum:]_.-]+\.mp4$ ]]; then
+    echo '请按 seg_01.mp4 格式命名分段文件，避免空格和特殊字符。' >&2
+    exit 1
+  fi
+done
+printf '%s\n' "${clips[@]}" | LC_ALL=C sort -V | while IFS= read -r clip; do
+  printf "file '%s'\n" "$clip"
+done > filelist.txt
+"${FFMPEG:-ffmpeg}" -y -v error -f concat -safe 1 -i filelist.txt -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -movflags +faststart merged.mp4
+echo done merged.mp4
+""", encoding="utf-8")
     concat.chmod(0o755)
     return [str(p.relative_to(pack)) for p in sorted(prompts_dir.glob("*.txt"))]
 

@@ -21,6 +21,23 @@ assert.equal(snapDurationToBeat(9.9, [0.27, 0.8]), 9.9);
 const bad = structuredClone(man);
 bad.audio.subtitles = [{ start_s: 5.8, end_s: 6.4, text: '越界' }];
 assert.equal(validateManifest(bad).ok, false);
+// 转场按帧对齐，不能把后一镜的起点推到前一镜之前或超过自身长度。
+{
+  const short = structuredClone(man);
+  short.scenes[0].duration_s = 0.1;
+  assert.equal(validateManifest(short).ok, false);
+  short.scenes[0].duration_s = 1;
+  short.scenes[1].duration_s = 0.1;
+  assert.equal(validateManifest(short).ok, false);
+  short.scenes[1].duration_s = 1;
+  short.scenes[1].transition.duration_s = 0.001;
+  assert.equal(validateManifest(short).ok, false);
+  short.scenes[1].transition.duration_s = 0.41;
+  assert.equal(validateManifest(short).ok, true);
+  assert.equal(buildTimeline(short).scenes[1].startFrame, 18);
+  short.scenes[2].duration_s = 0.001;
+  assert.equal(validateManifest(short).ok, false);
+}
 // srtTime 跨分钟格式复核（与 cli.mjs 实现同公式，防分钟位恒 00 回归）
 function srtTimeRef(sec) {
   const ms = Math.round(sec * 1000);

@@ -3,10 +3,11 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$ROOT/bin:$PATH"
-mkdir -p "$ROOT/samples"
+out="${1:-$ROOT/samples/test_tone_2s.mp4}"
+mkdir -p -- "$(dirname -- "$out")"
 ffmpeg -y -v error \
   -f lavfi -i "testsrc2=size=640x360:rate=30:duration=2" \
   -f lavfi -i "sine=frequency=880:duration=2" \
   -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest \
-  "$ROOT/samples/test_tone_2s.mp4"
-echo "wrote $ROOT/samples/test_tone_2s.mp4"
+  "$out"
+echo "wrote $out"
